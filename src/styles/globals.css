@@ -6,3 +6,15 @@ body {
   margin: 0;
   width: 100%;
 }
+
+.btn-primary {
+  @apply px-8 py-6 text-4xl text-white font-medium bg-zinc-900 rounded-4xl active:bg-zinc-500;
+}
+
+.form-label {
+  @apply text-3xl font-medium text-zinc-700
+}
+
+.form-input {
+  @apply w-full px-8 py-6 text-3xl border border-zinc-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500
+}
