@@ -11,8 +11,12 @@ body {
   @apply px-8 py-6 text-4xl text-white font-medium bg-zinc-900 rounded-4xl active:bg-zinc-500;
 }
 
+.form-field {
+  @apply flex flex-col w-full
+}
+
 .form-label {
-  @apply text-3xl font-medium text-zinc-700
+  @apply mb-4 text-3xl font-medium text-zinc-700
 }
 
 .form-input {

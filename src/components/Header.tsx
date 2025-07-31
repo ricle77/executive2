@@ -4,7 +4,7 @@ import french_flag from "@/../public/img/french-flag.png";
 
 export default function Header() {
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 px-16 py-8 flex items-center justify-between bg-zinc-900">
+    <div className="absolute top-0 left-0 right-0 z-50 px-16 py-8 flex items-center justify-between bg-zinc-900">
       <Image src={logo} alt="Executive Transfers Logo" className="w-56" />
       <Image src={french_flag} alt="Executive Transfers Logo" className="w-20 rounded-lg" />
     </div>

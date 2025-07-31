@@ -17,7 +17,6 @@ function validateForm(formData: FormData) {
 
 export async function loginAction(prevState: any, formData: FormData) {
   const validation = validateForm(formData);
-  console.log(validation);
 
   if (typeof validation === "string") return validation;
 
@@ -30,5 +29,5 @@ export async function loginAction(prevState: any, formData: FormData) {
   if (error) return { message: error.message };
 
   revalidatePath("/", "layout");
-  redirect("/home");
+  redirect("/");
 }

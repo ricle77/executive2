@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className={`antialiased pt-28 bg-zinc-900 ${manrope.className}`}>
+      <body className={`antialiased bg-zinc-900 ${manrope.className}`}>
         <Header />
         {children}
       </body>
