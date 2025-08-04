@@ -16,14 +16,14 @@ export default function LoginPage() {
       </div>
       <div className="flex grow items-center justify-center p-16 bg-white rounded-t-4xl">
         <Form action={formAction} className="w-full flex flex-col gap-20">
-          <Field className={"form-field"}>
-            <Label htmlFor="username" className={"form-label"}>
+          <Field className="form-field">
+            <Label htmlFor="username" className="form-label">
               Identifiant
             </Label>
             <Input type="text" name="username" placeholder="Identifiant de la borne" className="form-input" />
           </Field>
-          <Field className={"form-field"}>
-            <Label htmlFor="password" className={"form-label"}>
+          <Field className="form-field">
+            <Label htmlFor="password" className="form-label">
               Mot de passe
             </Label>
             <Input type="password" name="password" placeholder="Mot de passe" className="form-input" />
