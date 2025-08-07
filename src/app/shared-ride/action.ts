@@ -17,32 +17,21 @@ function validateForm(formData: FormData) {
 }
 
 export async function rideOrderAction(prevState: any, formData: FormData) {
-  console.log("=== DONNÉES DU FORMULAIRE ===");
+  console.log("=== DONNÉES REÇUES AU SERVEUR ===");
+  console.log("Départ:", formData.get("depart"));
+  console.log("Destination:", formData.get("destination"));
+  console.log("Date/heure:", formData.get("date_time"));
+  console.log("Passagers:", formData.get("passengers"));
+  console.log("Véhicule:", formData.get("selected_vehicle"));
+  console.log("Sièges:", formData.get("selected_seats"));
 
-  // Affichage de toutes les données
   for (const [key, value] of formData.entries()) {
     console.log(`${key}: ${value}`);
   }
 
-  // Récupération des valeurs spécifiques
-  const depart = formData.get("depart") as string;
-  const depart_bis = formData.get("depart_bis") as string;
-  // const destination = formData.get("destination") as string;
-  // const dateTime = formData.get("date_time") as string;
-
-  console.log("=== DONNÉES STRUCTURÉES ===");
-  console.log("Départ:", depart);
-  console.log("Départ bis:", depart_bis);
-  // console.log("Destination:", destination);
-  // console.log("Date/Heure:", dateTime);
-
   const validation = validateForm(formData);
 
-  console.log("Submit before check: ", validation)
-
   if (typeof validation === "string") return validation;
-
-  console.log("Submit successful: ", validation)
 
   // Retourner un message de succès pour l'instant
   return {
