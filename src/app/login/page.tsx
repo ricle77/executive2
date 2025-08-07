@@ -10,12 +10,12 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-col h-full bg-zinc-900">
-      <div className="px-16 py-32 text-white">
-        <p className="mb-8 text-5xl font-bold">Connexion</p>
+      <div className="h-1/3 flex flex-col justify-center px-16 pt-28 gap-8 text-white">
+        <p className="text-5xl font-bold">Connexion</p>
         <p className="text-3xl font-semibold">Veuillez saisir les informations de connexion de la borne.</p>
       </div>
-      <div className="flex grow items-center justify-center p-16 bg-white rounded-t-4xl">
-        <Form action={formAction} className="w-full flex flex-col gap-20">
+      <div className="fixed bottom-0 left-0 w-full h-2/3 flex items-center justify-center bg-white rounded-t-4xl">
+        <Form action={formAction} className="w-full flex flex-col p-16 gap-20">
           <Field className="form-field">
             <Label htmlFor="username" className="form-label">
               Identifiant

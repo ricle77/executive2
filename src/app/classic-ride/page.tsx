@@ -4,7 +4,7 @@ export default function ClassicRidePage() {
       {/* Titles */}
       <div className="px-16 py-28 text-white">
         <p className="mb-8 text-5xl font-bold">Étape 1</p>
-        <p className="text-3xl font-semibold">On vous emmène où aujourd'hui ?</p>
+        <p className="text-3xl font-semibold">On vous emmène où aujourd&apos;hui ?</p>
       </div>
 
       {/* Content */}
