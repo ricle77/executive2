@@ -12,6 +12,7 @@ interface CounterProps {
   label: string;
   text: string;
   name: string; // hidden input
+  id?: string;
 }
 
 export default function Counter({
@@ -25,6 +26,7 @@ export default function Counter({
   label,
   text,
   name,
+  id,
 }: CounterProps) {
   return (
     <Field className="form-field">
@@ -56,7 +58,7 @@ export default function Counter({
           </button>
         </div>
       </div>
-      <input type="hidden" name={name} value={value} />
+      <input type="hidden" name={name} id={id} value={value} />
     </Field>
   );
 }

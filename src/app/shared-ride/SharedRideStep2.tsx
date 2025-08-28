@@ -36,7 +36,7 @@ export default function SharedRideStep2({ currentStep }: SharedRideStep2Props) {
     <div className={currentStep === 2 ? "" : "hidden"}>
       <input type="hidden" name="selected_vehicle" value={selectedVehicle || ""} />
       <input type="hidden" name="selected_seats" id="selected_seats" value="" />
-      <div className="flex flex-col gap-16 p-16">
+      <div className="flex flex-col px-16 pt-16 gap-12">
         {vehicles.map((vehicle) => (
           <Modal
             key={vehicle.name}

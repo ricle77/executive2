@@ -118,7 +118,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   return (
     <div className={currentStep === 1 ? "" : "hidden"}>
       {/* Tabs navigation */}
-      <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col gap-16 p-16">
+      <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
           <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
             Aller simple
@@ -131,11 +131,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
         {/* Tabs content with Form */}
         <TabPanels>
           {/* One-way ride panel */}
-          <TabPanel className="flex flex-col gap-8">
+          <TabPanel className="flex flex-col gap-12">
             {/* Depart field */}
             <Field className="form-field">
               <Label className="form-label">Départ</Label>
               <Combobox
+                immediate
                 value={selectedDepart}
                 onChange={setSelectedDepart}
                 name="depart"
@@ -172,6 +173,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
             <Field className="form-field">
               <Label className="form-label">Destination</Label>
               <Combobox
+                immediate
                 value={selectedDestination}
                 onChange={setSelectedDestination}
                 name="destination"
@@ -230,6 +232,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="passengers"
+              id="passengersId"
             />
 
             {/* Luggages field */}
@@ -247,11 +250,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
           </TabPanel>
 
           {/* Ride with return panel */}
-          <TabPanel className="flex flex-col gap-8">
+          <TabPanel className="flex flex-col gap-12">
             {/* Depart field */}
             <Field className="form-field">
               <Label className="form-label">Départ</Label>
               <Combobox
+                immediate
                 value={selectedDepart}
                 onChange={setSelectedDepart}
                 name="depart"
@@ -287,6 +291,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
             <Field className="form-field">
               <Label className="form-label">Destination</Label>
               <Combobox
+                immediate
                 value={selectedDestination}
                 onChange={setSelectedDestination}
                 name="destination"
@@ -359,6 +364,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="passengers"
+              id="passengersId"
             />
 
             {/* Luggages field */}

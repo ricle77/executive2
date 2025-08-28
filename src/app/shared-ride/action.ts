@@ -10,6 +10,9 @@ function validateForm(formData: FormData) {
     date_time_return: formData.get("date_time_return"),
     passengers: formData.get("passengers"),
     luggages: formData.get("luggages"),
+    child_seats: formData.get("child_seats"),
+    booster_seats: formData.get("booster_seats"),
+    instructions: formData.get("instructions"),
   });
 
   if (error) return error.message;
