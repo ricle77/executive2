@@ -8,7 +8,7 @@ interface SharedRideStep2Props {
 }
 
 // ⏱️ Temporary, waiting for database usage
-const vehicles = [
+export const vehicles = [
   {
     name: "Berline",
     icon: "/icons/berline.svg",
@@ -34,7 +34,7 @@ export default function SharedRideStep2({ currentStep }: SharedRideStep2Props) {
 
   return (
     <div className={currentStep === 2 ? "" : "hidden"}>
-      <input type="hidden" name="selected_vehicle" value={selectedVehicle || ""} />
+      <input type="hidden" name="selected_vehicle" id="selected_vehicle" value={selectedVehicle || ""} />
       <input type="hidden" name="selected_seats" id="selected_seats" value="" />
       <div className="flex flex-col px-16 pt-16 gap-12">
         {vehicles.map((vehicle) => (

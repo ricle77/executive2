@@ -70,7 +70,7 @@ export default function SharedRidePage() {
       {/* Form */}
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
-          <Form className="h-full" action={formAction}>
+          <Form action={formAction} id="shared-ride-form" className="h-full">
             <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
 
             <SharedRideStep2 currentStep={currentStep} />
@@ -79,18 +79,13 @@ export default function SharedRidePage() {
 
             <SharedRideStep4 currentStep={currentStep} />
 
-            <SharedRideStep5 currentStep={currentStep} />
+            <SharedRideStep5 currentStep={currentStep} pending={pending} />
 
             {currentStep !== 5 && (
               <div className="w-full text-center p-16 flex gap-4 justify-center">
                 <Button onClick={handleNextClick} disabled={currentStep === 1 && !step1Valid} className="btn-primary">
                   Suivant
                 </Button>
-
-                {/* Bouton temporaire de test */}
-                {/* <Button type="submit" className="bg-red-500 text-white px-8 py-4 rounded-xl">
-                TEST SUBMIT
-                </Button> */}
               </div>
             )}
           </Form>

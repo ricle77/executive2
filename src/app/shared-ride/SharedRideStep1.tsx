@@ -246,6 +246,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"
+              id="luggagesId"
             />
           </TabPanel>
 
@@ -378,6 +379,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"
+              id="luggagesId"
             />
           </TabPanel>
         </TabPanels>
