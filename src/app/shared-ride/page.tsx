@@ -9,6 +9,9 @@ import { rideOrderAction } from "./action";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import SharedRideStep1 from "./SharedRideStep1";
 import SharedRideStep2 from "./SharedRideStep2";
+import SharedRideStep3 from "./SharedRideStep3";
+import SharedRideStep4 from "./SharedRideStep4";
+import SharedRideStep5 from "./SharedRideStep5";
 
 const stepTitles = [
   "On vous emmène où aujourd'hui ?",
@@ -35,7 +38,7 @@ export default function SharedRidePage() {
       return;
     }
     setCurrentStep(currentStep + 1);
-  }
+  };
   const handleBackClick = () => {
     if (currentStep === 1) {
       router.push("/");
@@ -67,22 +70,29 @@ export default function SharedRidePage() {
       {/* Form */}
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
-          <Form action={formAction}>
-
+          <Form className="h-full" action={formAction}>
             <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
 
             <SharedRideStep2 currentStep={currentStep} />
 
-            <div className="w-full text-center px-16 flex gap-4 justify-center">
-              <Button onClick={handleNextClick}  disabled={currentStep === 1 && !step1Valid} className="btn-primary">
-                Suivant
-              </Button>
+            <SharedRideStep3 currentStep={currentStep} />
 
-              {/* Bouton temporaire de test */}
-              <Button type="submit" className="bg-red-500 text-white px-8 py-4 rounded-xl">
+            <SharedRideStep4 currentStep={currentStep} />
+
+            <SharedRideStep5 currentStep={currentStep} />
+
+            {currentStep !== 5 && (
+              <div className="w-full text-center p-16 flex gap-4 justify-center">
+                <Button onClick={handleNextClick} disabled={currentStep === 1 && !step1Valid} className="btn-primary">
+                  Suivant
+                </Button>
+
+                {/* Bouton temporaire de test */}
+                {/* <Button type="submit" className="bg-red-500 text-white px-8 py-4 rounded-xl">
                 TEST SUBMIT
-              </Button>
-            </div>
+                </Button> */}
+              </div>
+            )}
           </Form>
         </div>
       </div>
