@@ -28,6 +28,8 @@ export default function SharedRidePage() {
 
   //Form validation states
   const [step1Valid, setStep1Valid] = useState<boolean>(false);
+  const [step2Valid, setStep2Valid] = useState<boolean>(false);
+  const [step4Valid, setStep4Valid] = useState<boolean>(false);
 
   // Form action state
   const [message, formAction, pending] = useActionState(rideOrderAction, null);
@@ -73,17 +75,25 @@ export default function SharedRidePage() {
           <Form action={formAction} id="shared-ride-form" className="h-full">
             <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
 
-            <SharedRideStep2 currentStep={currentStep} />
+            <SharedRideStep2 currentStep={currentStep} onValidation={setStep2Valid} />
 
             <SharedRideStep3 currentStep={currentStep} />
 
-            <SharedRideStep4 currentStep={currentStep} />
+            <SharedRideStep4 currentStep={currentStep} onValidation={setStep4Valid} />
 
             <SharedRideStep5 currentStep={currentStep} pending={pending} />
 
             {currentStep !== 5 && (
               <div className="w-full text-center p-16 flex gap-4 justify-center">
-                <Button onClick={handleNextClick} disabled={currentStep === 1 && !step1Valid} className="btn-primary">
+                <Button
+                  onClick={handleNextClick}
+                  disabled={
+                    (currentStep === 1 && !step1Valid) ||
+                    (currentStep === 2 && !step2Valid) ||
+                    (currentStep === 4 && !step4Valid)
+                  }
+                  className="btn-primary"
+                >
                   Suivant
                 </Button>
               </div>

@@ -2,20 +2,47 @@ import { Field, Input, Label } from "@headlessui/react";
 
 interface SharedRideStep4Props {
   currentStep: number;
+  onValidation?: (isValid: boolean) => void;
 }
 
-export default function SharedRideStep4({ currentStep }: SharedRideStep4Props) {
+export default function SharedRideStep4({ currentStep, onValidation }: SharedRideStep4Props) {
+  const validateStep = () => {
+    const firstName = (document.querySelector('input[name="first_name"]') as HTMLInputElement)?.value || "";
+    const lastName = (document.querySelector('input[name="last_name"]') as HTMLInputElement)?.value || "";
+    const email = (document.querySelector('input[name="email"]') as HTMLInputElement)?.value || "";
+    const phone = (document.querySelector('input[name="phone"]') as HTMLInputElement)?.value || "";
+
+    const allFieldsFilled =
+      firstName.trim() !== "" && lastName.trim() !== "" && email.trim() !== "" && phone.trim() !== "";
+
+    if (onValidation) onValidation(allFieldsFilled);
+  };
+
   return (
     <div className={currentStep === 4 ? "" : "hidden"}>
       <div className="flex flex-col px-16 pt-16 gap-12">
         <Field className="form-field">
           <Label className="form-label">Prénom</Label>
-          <Input type="text" name="first_name" placeholder="Ex : Marie" className="form-input" required></Input>
+          <Input
+            type="text"
+            name="first_name"
+            onChange={validateStep}
+            placeholder="Ex : Marie"
+            className="form-input"
+            required
+          ></Input>
         </Field>
 
         <Field className="form-field">
           <Label className="form-label">Nom</Label>
-          <Input type="text" name="last_name" placeholder="Ex : Dupont" className="form-input" required></Input>
+          <Input
+            type="text"
+            name="last_name"
+            onChange={validateStep}
+            placeholder="Ex : Dupont"
+            className="form-input"
+            required
+          ></Input>
         </Field>
 
         <Field className="form-field">
@@ -23,6 +50,7 @@ export default function SharedRideStep4({ currentStep }: SharedRideStep4Props) {
           <Input
             type="text"
             name="email"
+            onChange={validateStep}
             placeholder="Ex : marie.dupont@gmail.com"
             className="form-input"
             required
@@ -35,6 +63,7 @@ export default function SharedRideStep4({ currentStep }: SharedRideStep4Props) {
             <Input
               type="text"
               name="phone"
+              onChange={validateStep}
               placeholder="Ex : +33 6 12 34 56 78"
               className="form-input"
               required

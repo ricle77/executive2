@@ -3,8 +3,6 @@
 import { rideSchema } from "@/lib/validation-schemas/ride";
 
 function validateForm(formData: FormData) {
-  console.log("🚀 ACTION APPELÉE");
-
   const { data, error } = rideSchema.safeParse({
     // Step 1 - Ride info
     depart: formData.get("depart"),
