@@ -24,7 +24,7 @@ export default function Modal({
   return (
     <>
       {/* Physical button put in the page */}
-      <button type="button" className="cursor-pointer" onClick={() => setIsOpen(true)}>
+      <button type="button" className="w-full cursor-pointer" onClick={() => setIsOpen(true)}>
         {button}
       </button>
 
