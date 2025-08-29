@@ -6,9 +6,11 @@ import { ArrowUpIcon } from "@heroicons/react/24/solid";
 export default function SeatSelection({
   vehicle,
   onVehicleSelect,
+  onSeatsSelect,
 }: {
   vehicle: any;
   onVehicleSelect: (vehicle: string) => void;
+  onSeatsSelect: (seats: string) => void;
 }) {
   const [selectedSeats, setSelectedSeats] = useState<number>(0);
 
@@ -16,12 +18,6 @@ export default function SeatSelection({
     // Toggle seat state (selected <-> not selected)
     const newSelectedSeats = toggleSeat(selectedSeats, seatNumber);
     setSelectedSeats(newSelectedSeats);
-
-    // Update hidden form field
-    const hiddenInput = document.getElementById("selected_seats") as HTMLInputElement;
-    if (hiddenInput) {
-      hiddenInput.value = newSelectedSeats.toString();
-    }
   };
 
   const getSeatDisplay = (seatNumber: number) => {
@@ -36,12 +32,19 @@ export default function SeatSelection({
 
   const handleConfirm = () => {
     onVehicleSelect(vehicle.name);
-    console.log("Selected vehicle:", vehicle.name);
-    console.log("Selected seats (bitflags):", selectedSeats);
-    console.log("Selected seats (binary):", selectedSeats.toString(2).padStart(8, "0"));
+    onSeatsSelect(selectedSeats.toString());
+    // console.log("Selected vehicle:", vehicle.name);
+    // console.log("Selected seats (bitflags):", selectedSeats);
+    // console.log("Selected seats (binary):", selectedSeats.toString(2).padStart(8, "0"));
+  };
+
+  const getPassengersCount = () => {
+    const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
+    return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
   };
 
   const selectedCount = countSelectedSeats(selectedSeats);
+  const passengersCount = getPassengersCount();
 
   return (
     <div className="flex flex-col gap-8 p-12">
@@ -209,14 +212,17 @@ export default function SeatSelection({
       </div>
 
       {/* Number of seats chosen */}
-      <div className="text-center">
+      <div className="flex flex-col gap-4 text-center">
         <p className="text-3xl font-semibold text-zinc-700">
           {selectedCount} siège{selectedCount > 1 ? "s" : ""} sélectionné{selectedCount > 1 ? "s" : ""}
+        </p>
+        <p className="text-2xl font-medium text-zinc-500">
+          {passengersCount} siège{passengersCount > 1 ? "s" : ""} requis
         </p>
       </div>
 
       {/* Confirm button */}
-      <CloseButton className="btn-primary" onClick={handleConfirm} disabled={selectedCount === 0}>
+      <CloseButton className="btn-primary" onClick={handleConfirm} disabled={selectedCount !== passengersCount}>
         Confirmer la sélection
       </CloseButton>
     </div>
