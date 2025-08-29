@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useState } from "react";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
 import ProgressBar from "@/components/ProgressBar";
@@ -35,19 +35,20 @@ export default function SharedRidePage() {
   const [message, formAction, pending] = useActionState(rideOrderAction, null);
 
   // Form navigation functions
-  const handleNextClick = () => {
+  const handleNextClick = useCallback(() => {
     if (currentStep === 1 && !step1Valid) {
       return;
     }
-    setCurrentStep(currentStep + 1);
-  };
-  const handleBackClick = () => {
+    setCurrentStep((prevStep) => prevStep + 1);
+  }, [currentStep, step1Valid]);
+
+  const handleBackClick = useCallback(() => {
     if (currentStep === 1) {
       router.push("/");
     } else {
-      setCurrentStep(currentStep - 1);
+      setCurrentStep((prevStep) => prevStep - 1);
     }
-  };
+  }, [currentStep, router]);
 
   return (
     <div className="flex flex-col h-full bg-zinc-900">

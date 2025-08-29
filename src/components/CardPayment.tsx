@@ -1,4 +1,4 @@
-import { vehicles } from "@/app/shared-ride/SharedRideStep2";
+import { vehicles } from "@/lib/definitions";
 import { Button, Field, Input, Label } from "@headlessui/react";
 import { BriefcaseIcon, UsersIcon } from "@heroicons/react/24/solid";
 

@@ -1,50 +1,51 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { countSelectedSeats, isSeatSelected, toggleSeat } from "./bitflags";
 import { CloseButton } from "@headlessui/react";
 import { ArrowUpIcon } from "@heroicons/react/24/solid";
 
-export default function SeatSelection({
-  vehicle,
-  onVehicleSelect,
-  onSeatsSelect,
-}: {
+interface SeatSelectionProps {
   vehicle: any;
   onVehicleSelect: (vehicle: string) => void;
   onSeatsSelect: (seats: string) => void;
-}) {
+}
+
+export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect }: SeatSelectionProps) {
   const [selectedSeats, setSelectedSeats] = useState<number>(0);
 
-  const handleSeatClick = (seatNumber: number) => {
+  const passengersCount = useMemo(() => {
+    const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
+    return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
+  }, []);
+
+  const selectedCount = useMemo(() => {
+    return countSelectedSeats(selectedSeats);
+  }, [selectedSeats]);
+
+  const handleSeatClick = useCallback((seatNumber: number) => {
     // Toggle seat state (selected <-> not selected)
-    const newSelectedSeats = toggleSeat(selectedSeats, seatNumber);
-    setSelectedSeats(newSelectedSeats);
-  };
+    setSelectedSeats((prevSeats) => toggleSeat(prevSeats, seatNumber));
+  }, []);
 
-  const getSeatDisplay = (seatNumber: number) => {
-    const isSelected = isSeatSelected(selectedSeats, seatNumber);
+  const handleSeatDisplay = useCallback(
+    (seatNumber: number) => {
+      const isSelected = isSeatSelected(selectedSeats, seatNumber);
 
-    if (isSelected) {
-      return <img src="/icons/seat-selected.svg" className="size-20" alt="Siège sélectionné" />;
-    }
+      if (isSelected) {
+        return <img src="/icons/seat-selected.svg" className="size-20" alt="Siège sélectionné" />;
+      }
 
-    return <img src="/icons/seat-default.svg" className="size-20" alt="Siège disponible" />;
-  };
+      return <img src="/icons/seat-default.svg" className="size-20" alt="Siège disponible" />;
+    },
+    [selectedSeats]
+  );
 
-  const handleConfirm = () => {
+  const handleConfirm = useCallback(() => {
     onVehicleSelect(vehicle.name);
     onSeatsSelect(selectedSeats.toString());
     // console.log("Selected vehicle:", vehicle.name);
     // console.log("Selected seats (bitflags):", selectedSeats);
     // console.log("Selected seats (binary):", selectedSeats.toString(2).padStart(8, "0"));
-  };
-
-  const getPassengersCount = () => {
-    const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
-    return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
-  };
-
-  const selectedCount = countSelectedSeats(selectedSeats);
-  const passengersCount = getPassengersCount();
+  }, [vehicle.name, selectedSeats, onVehicleSelect, onSeatsSelect]);
 
   return (
     <div className="flex flex-col gap-8 p-12">
@@ -64,22 +65,22 @@ export default function SeatSelection({
                 <img src="/icons/driver-wheel.svg" className="size-20" alt="Chauffeur" />
 
                 <button type="button" onClick={() => handleSeatClick(1)}>
-                  {getSeatDisplay(1)}
+                  {handleSeatDisplay(1)}
                 </button>
               </div>
 
               {/* Second row - Seats 2, 3, 4 */}
               <div className="flex gap-4">
                 <button type="button" onClick={() => handleSeatClick(2)}>
-                  {getSeatDisplay(2)}
+                  {handleSeatDisplay(2)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(3)}>
-                  {getSeatDisplay(3)}
+                  {handleSeatDisplay(3)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(4)}>
-                  {getSeatDisplay(4)}
+                  {handleSeatDisplay(4)}
                 </button>
               </div>
             </div>
@@ -101,33 +102,33 @@ export default function SeatSelection({
                 <img src="/icons/driver-wheel.svg" className="size-20" alt="Chauffeur" />
 
                 <button type="button" onClick={() => handleSeatClick(1)}>
-                  {getSeatDisplay(1)}
+                  {handleSeatDisplay(1)}
                 </button>
               </div>
 
               {/* Second row - Seats 2, 3, 4 */}
               <div className="flex gap-4">
                 <button type="button" onClick={() => handleSeatClick(2)}>
-                  {getSeatDisplay(2)}
+                  {handleSeatDisplay(2)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(3)}>
-                  {getSeatDisplay(3)}
+                  {handleSeatDisplay(3)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(4)}>
-                  {getSeatDisplay(4)}
+                  {handleSeatDisplay(4)}
                 </button>
               </div>
 
               {/* Third row - Seats 5, 6 */}
               <div className="flex gap-4">
                 <button type="button" onClick={() => handleSeatClick(5)}>
-                  {getSeatDisplay(5)}
+                  {handleSeatDisplay(5)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(6)}>
-                  {getSeatDisplay(6)}
+                  {handleSeatDisplay(6)}
                 </button>
               </div>
             </div>
@@ -149,41 +150,41 @@ export default function SeatSelection({
                 <img src="/icons/driver-wheel.svg" className="size-20" alt="Chauffeur" />
 
                 <button type="button" onClick={() => handleSeatClick(1)}>
-                  {getSeatDisplay(1)}
+                  {handleSeatDisplay(1)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(2)}>
-                  {getSeatDisplay(2)}
+                  {handleSeatDisplay(2)}
                 </button>
               </div>
 
               {/* Second row - Seats 3, 4, 5 */}
               <div className="flex gap-4">
                 <button type="button" onClick={() => handleSeatClick(3)}>
-                  {getSeatDisplay(3)}
+                  {handleSeatDisplay(3)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(4)}>
-                  {getSeatDisplay(4)}
+                  {handleSeatDisplay(4)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(5)}>
-                  {getSeatDisplay(5)}
+                  {handleSeatDisplay(5)}
                 </button>
               </div>
 
               {/* Third row - Seats 6, 7, 8 */}
               <div className="flex gap-4">
                 <button type="button" onClick={() => handleSeatClick(6)}>
-                  {getSeatDisplay(6)}
+                  {handleSeatDisplay(6)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(7)}>
-                  {getSeatDisplay(7)}
+                  {handleSeatDisplay(7)}
                 </button>
 
                 <button type="button" onClick={() => handleSeatClick(8)}>
-                  {getSeatDisplay(8)}
+                  {handleSeatDisplay(8)}
                 </button>
               </div>
             </div>

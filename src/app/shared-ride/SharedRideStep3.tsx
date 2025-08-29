@@ -1,7 +1,7 @@
 import Counter from "@/components/Counter";
 import { Field, Label, Textarea } from "@headlessui/react";
 import { FaceSmileIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 interface SharedRideStep3Props {
   currentStep: number;
@@ -19,32 +19,44 @@ export default function SharedRideStep3({ currentStep }: SharedRideStep3Props) {
     return 1;
   }, [currentStep]);
 
-  const maxChildSeats = Math.max(0, maxSeat - boosterSeatsCount);
-  const maxBoosterSeats = Math.max(0, maxSeat - childSeatsCount);
+  const maxChildSeats = useMemo(() => Math.max(0, maxSeat - boosterSeatsCount), [maxSeat, boosterSeatsCount]);
+  const maxBoosterSeats = useMemo(() => Math.max(0, maxSeat - childSeatsCount), [maxSeat, childSeatsCount]);
 
-  const incrementChildSeats = () => {
-    if (childSeatsCount < maxChildSeats) {
-      setChildSeatsCount(childSeatsCount + 1);
-    }
-  };
+  const incrementChildSeats = useCallback(() => {
+    setChildSeatsCount((prevCount) => {
+      if (prevCount < maxChildSeats) {
+        return prevCount + 1;
+      }
+      return prevCount;
+    });
+  }, [maxChildSeats]);
 
-  const decrementChildSeats = () => {
-    if (childSeatsCount > 0) {
-      setChildSeatsCount(childSeatsCount - 1);
-    }
-  };
+  const decrementChildSeats = useCallback(() => {
+    setChildSeatsCount((prevCount) => {
+      if (prevCount > 0) {
+        return prevCount - 1;
+      }
+      return prevCount;
+    });
+  }, []);
 
-  const incrementBoosterSeats = () => {
-    if (boosterSeatsCount < maxBoosterSeats) {
-      setBoosterSeatsCount(boosterSeatsCount + 1);
-    }
-  };
+  const incrementBoosterSeats = useCallback(() => {
+    setBoosterSeatsCount((prevCount) => {
+      if (prevCount < maxBoosterSeats) {
+        return prevCount + 1;
+      }
+      return prevCount;
+    });
+  }, [maxBoosterSeats]);
 
-  const decrementBoosterSeats = () => {
-    if (boosterSeatsCount > 0) {
-      setBoosterSeatsCount(boosterSeatsCount - 1);
-    }
-  };
+  const decrementBoosterSeats = useCallback(() => {
+    setBoosterSeatsCount((prevCount) => {
+      if (prevCount > 0) {
+        return prevCount - 1;
+      }
+      return prevCount;
+    });
+  }, []);
 
   return (
     <div className={currentStep === 3 ? "" : "hidden"}>

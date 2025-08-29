@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Field,
   Label,
@@ -52,48 +52,63 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   const [luggagesCount, setLuggagesCount] = useState<number>(0);
 
   // Comboboxes functions
-  const filteredDeparts =
-    departQuery === ""
+  const filteredDeparts = useMemo(() => {
+    return departQuery === ""
       ? places
       : places.filter((place) => place.name.toLowerCase().includes(departQuery.toLowerCase()));
+  }, [departQuery]);
 
-  const filteredDestinations =
-    destinationQuery === ""
+  const filteredDestinations = useMemo(() => {
+    return destinationQuery === ""
       ? places
       : places.filter((place) => place.name.toLowerCase().includes(destinationQuery.toLowerCase()));
+  }, [destinationQuery]);
 
   // Passengers & luggages count functions
-  const incrementPassengers = () => {
-    if (passengersCount < 8) {
-      setPassengersCount(passengersCount + 1);
-    }
-  };
-
-  const decrementPassengers = () => {
-    if (passengersCount > 1) {
-      const newPassengersCount = passengersCount - 1;
-      setPassengersCount(newPassengersCount);
-
-      if (luggagesCount > newPassengersCount) {
-        setLuggagesCount(newPassengersCount);
+  const incrementPassengers = useCallback(() => {
+    setPassengersCount((prevPassengersCount) => {
+      if (prevPassengersCount < 8) {
+        return prevPassengersCount + 1;
       }
-    }
-  };
+      return prevPassengersCount;
+    });
+  }, []);
 
-  const incrementLuggages = () => {
-    if (luggagesCount <= passengersCount) {
-      setLuggagesCount(luggagesCount + 1);
-    }
-  };
+  const decrementPassengers = useCallback(() => {
+    setPassengersCount((prevPassengersCount) => {
+      if (prevPassengersCount > 1) {
+        const newPassengersCount = prevPassengersCount - 1;
 
-  const decrementLuggages = () => {
-    if (luggagesCount > 0) {
-      setLuggagesCount(luggagesCount - 1);
-    }
-  };
+        setLuggagesCount((prevLuggagesCount) =>
+          prevLuggagesCount > newPassengersCount ? newPassengersCount : prevLuggagesCount
+        );
+
+        return newPassengersCount;
+      }
+      return prevPassengersCount;
+    });
+  }, []);
+
+  const incrementLuggages = useCallback(() => {
+    setLuggagesCount((prevLuggagesCount) => {
+      if (prevLuggagesCount <= passengersCount) {
+        return prevLuggagesCount + 1;
+      }
+      return prevLuggagesCount;
+    });
+  }, [passengersCount]);
+
+  const decrementLuggages = useCallback(() => {
+    setLuggagesCount((prevLuggagesCount) => {
+      if (prevLuggagesCount > 0) {
+        return prevLuggagesCount - 1;
+      }
+      return prevLuggagesCount;
+    });
+  }, []);
 
   // Validation function
-  const validateStep = () => {
+  const validateStep = useCallback(() => {
     const dateValue = dateTimeRef.current?.value || "";
     const hasDate = dateValue.trim() !== "";
     const hasValidPlaces =
@@ -109,11 +124,11 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
       const isValid = hasValidPlaces && hasValidDates;
       if (onValidation) onValidation(isValid);
     }
-  };
+  }, [selectedIndex, selectedDepart, selectedDestination, onValidation]);
 
   useEffect(() => {
     validateStep();
-  }, [selectedIndex, selectedDepart, selectedDestination]);
+  }, [validateStep]);
 
   return (
     <div className={currentStep === 1 ? "" : "hidden"}>
