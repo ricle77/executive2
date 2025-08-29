@@ -39,12 +39,6 @@ export default function SharedRideStep5({ currentStep, pending }: SharedRideStep
           </div>
         </SelectCard>
       </div>
-
-      <div className="w-full text-center p-16">
-        <Button type="submit" disabled={pending} className="btn-primary text-2xl px-12 py-6">
-          {pending ? "Traitement..." : "Confirmer et payer"}
-        </Button>
-      </div>
     </div>
   );
 }
