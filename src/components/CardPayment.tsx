@@ -112,7 +112,7 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
         </Field>
 
         <Field className="form-field">
-          <Label className="form-label">Date d'expiration</Label>
+          <Label className="form-label">Date d&apos;expiration</Label>
           <Input
             type="month"
             name="card_expiration"
