@@ -6,10 +6,10 @@ import { CreditCardIcon, DevicePhoneMobileIcon } from "@heroicons/react/24/solid
 
 interface SharedRideStep5Props {
   currentStep: number;
-  pending?: boolean;
+  onConfirm?: () => void;
 }
 
-export default function SharedRideStep5({ currentStep, pending }: SharedRideStep5Props) {
+export default function SharedRideStep5({ currentStep, onConfirm }: SharedRideStep5Props) {
   return (
     <div className={currentStep === 5 ? "h-full" : "hidden"}>
       <div className="h-full flex flex-col items-center justify-center px-16 pt-16 gap-16">
@@ -27,7 +27,7 @@ export default function SharedRideStep5({ currentStep, pending }: SharedRideStep
           title="Carte bancaire"
           className="w-full max-w-3xl bg-white rounded-3xl"
         >
-          <CardPayment pending={pending} />
+          <CardPayment onConfirm={onConfirm} />
         </Modal>
 
         <SelectCard direction="row">
