@@ -1,13 +1,43 @@
 import { vehicles } from "@/lib/definitions";
-import { Button, Field, Input, Label } from "@headlessui/react";
+import { CloseButton, Field, Input, Label } from "@headlessui/react";
 import { BriefcaseIcon, UsersIcon } from "@heroicons/react/24/solid";
+import { useCallback, useState } from "react";
 
 interface CardPaymentProps {
   pending?: boolean;
+  onConfirm?: () => void;
 }
 
-export default function CardPayment({ pending = false }: CardPaymentProps) {
+export default function CardPayment({ onConfirm }: CardPaymentProps) {
+  const [isValid, setIsValid] = useState(false);
+
+  const validateForm = useCallback(() => {
+    if (typeof window === "undefined") {
+      setIsValid(false);
+      return;
+    }
+
+    const cardName = (document.querySelector('input[name="card_name"]') as HTMLInputElement)?.value || "";
+    const cardNumber = (document.querySelector('input[name="card_number"]') as HTMLInputElement)?.value || "";
+    const cardExpiration = (document.querySelector('input[name="card_expiration"]') as HTMLInputElement)?.value || "";
+    const cardCvc = (document.querySelector('input[name="card_cvc"]') as HTMLInputElement)?.value || "";
+
+    const isNameValid = cardName.trim().length >= 2;
+    const isCardNumberValid = /^\d{16}$/.test(cardNumber.replace(/\s/g, "")); // 16 numbers
+    const isCvcValid = /^\d{3,4}$/.test(cardCvc); // 3 numbers
+    const isExpirationValid = cardExpiration.trim() !== "";
+
+    const allValid = isNameValid && isCardNumberValid && isCvcValid && isExpirationValid;
+    setIsValid(allValid);
+  }, []);
+
+  const handleConfirm = useCallback(() => {
+    onConfirm?.();
+  }, [onConfirm]);
+
   const getSelectedVehicle = () => {
+    if (typeof window === "undefined") return null;
+
     const selectedVehicleInput = document.getElementById("selected_vehicle") as HTMLInputElement;
     const vehicleName = selectedVehicleInput.value;
 
@@ -15,8 +45,10 @@ export default function CardPayment({ pending = false }: CardPaymentProps) {
   };
 
   const selectedVehicle = getSelectedVehicle();
-  const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
-  const luggagesInput = document.getElementById("luggagesId") as HTMLInputElement | null;
+  const passengersInput =
+    typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
+  const luggagesInput =
+    typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
 
   return (
     <div className="flex flex-col p-4 gap-12">
@@ -59,6 +91,7 @@ export default function CardPayment({ pending = false }: CardPaymentProps) {
             type="text"
             name="card_name"
             form="shared-ride-form"
+            onChange={validateForm}
             placeholder="Ex : Marie Dupont"
             className="form-input"
           ></Input>
@@ -69,7 +102,10 @@ export default function CardPayment({ pending = false }: CardPaymentProps) {
           <Input
             type="text"
             name="card_number"
+            inputMode="numeric"
+            pattern="\d*"
             form="shared-ride-form"
+            onChange={validateForm}
             placeholder="Ex : 1234 1234 1234 1234"
             className="form-input"
           ></Input>
@@ -78,10 +114,11 @@ export default function CardPayment({ pending = false }: CardPaymentProps) {
         <Field className="form-field">
           <Label className="form-label">Date d'expiration</Label>
           <Input
-            type="text"
+            type="month"
             name="card_expiration"
             form="shared-ride-form"
-            placeholder="MM / AA"
+            onChange={validateForm}
+            min={new Date().toISOString().slice(0, 7)}
             className="form-input"
           ></Input>
         </Field>
@@ -91,15 +128,18 @@ export default function CardPayment({ pending = false }: CardPaymentProps) {
           <Input
             type="text"
             name="card_cvc"
+            inputMode="numeric"
+            pattern="\d*"
             form="shared-ride-form"
+            onChange={validateForm}
             placeholder="Ex : 123"
             className="form-input"
           ></Input>
         </Field>
       </div>
-      <Button type="submit" form="shared-ride-form" disabled={pending} className="btn-primary">
-        {pending ? "Traitement..." : "Confirmer et payer"}
-      </Button>
+      <CloseButton onClick={handleConfirm} disabled={!isValid} className="btn-primary">
+        Confirmer les informations
+      </CloseButton>
     </div>
   );
 }

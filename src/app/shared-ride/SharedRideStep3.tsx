@@ -12,7 +12,7 @@ export default function SharedRideStep3({ currentStep }: SharedRideStep3Props) {
   const [boosterSeatsCount, setBoosterSeatsCount] = useState<number>(0);
 
   const maxSeat = useMemo(() => {
-    if (currentStep === 3) {
+    if (currentStep === 3 && typeof window !== 'undefined') {
       const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
       return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
     }

@@ -15,6 +15,8 @@ export default function SharedRideStep2({ currentStep, onValidation }: SharedRid
   const [selectedSeats, setSelectedSeats] = useState<string>("");
 
   const passengersCount = useMemo(() => {
+    if (typeof window === 'undefined') return 1;
+
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
     return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
   }, [currentStep]);

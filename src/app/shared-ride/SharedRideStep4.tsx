@@ -8,6 +8,11 @@ interface SharedRideStep4Props {
 
 export default function SharedRideStep4({ currentStep, onValidation }: SharedRideStep4Props) {
   const validateStep = useCallback(() => {
+    if (typeof window === "undefined") {
+      if (onValidation) onValidation(false);
+      return;
+    }
+
     const firstName = (document.querySelector('input[name="first_name"]') as HTMLInputElement)?.value || "";
     const lastName = (document.querySelector('input[name="last_name"]') as HTMLInputElement)?.value || "";
     const email = (document.querySelector('input[name="email"]') as HTMLInputElement)?.value || "";

@@ -13,6 +13,8 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
   const [selectedSeats, setSelectedSeats] = useState<number>(0);
 
   const passengersCount = useMemo(() => {
+    if (typeof window === 'undefined') return 1;
+
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
     return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
   }, []);
