@@ -220,7 +220,7 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
           {selectedCount} siège{selectedCount > 1 ? "s" : ""} sélectionné{selectedCount > 1 ? "s" : ""}
         </p>
         {passengersCount === null ? (
-          <p className="text-2xl font-medium text-red-500">Erreur : le nombre de passagers n'a pas été récupéré.</p>
+          <p className="text-2xl font-medium text-red-500">Erreur : le nombre de passagers n&apos;a pas été récupéré.</p>
         ) : (
 
           <p className="text-2xl font-medium text-zinc-500">
