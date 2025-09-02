@@ -11,17 +11,20 @@ interface SeatSelectionProps {
 }
 
 export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect }: SeatSelectionProps) {
+  // State to manage selected seats
   const [selectedSeats, setSelectedSeats] = useState<number>(0);
 
+  // Variables to manage the number of passengers and seats
   const passengersCount = useMemo(() => {
-    if (typeof window === "undefined") return 1;
+    if (typeof window === "undefined") return null;
 
-    const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
-    return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
-  }, []); // ⚠️ Changer la dépendance et la logique associée
+    const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
+    return parseInt(passengersInput.value);
+  }, []);
 
   const selectedCount = useMemo(() => countSelectedSeats(selectedSeats), [selectedSeats]);
 
+  // Seats management handlers
   const handleSeatClick = useCallback((seatNumber: number) => {
     // Toggle seat state (selected <-> not selected)
     setSelectedSeats((prevSeats) => toggleSeat(prevSeats, seatNumber));
@@ -40,12 +43,10 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
     [selectedSeats]
   );
 
+  // Confirmation handler
   const handleConfirm = useCallback(() => {
     onVehicleSelect(vehicle.name);
     onSeatsSelect(selectedSeats.toString());
-    // console.log("Selected vehicle:", vehicle.name);
-    // console.log("Selected seats (bitflags):", selectedSeats);
-    // console.log("Selected seats (binary):", selectedSeats.toString(2).padStart(8, "0"));
   }, [vehicle.name, selectedSeats, onVehicleSelect, onSeatsSelect]);
 
   return (
@@ -218,9 +219,14 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
         <p className="text-3xl font-semibold text-zinc-700">
           {selectedCount} siège{selectedCount > 1 ? "s" : ""} sélectionné{selectedCount > 1 ? "s" : ""}
         </p>
-        <p className="text-2xl font-medium text-zinc-500">
+        {passengersCount === null ? (
+          <p className="text-2xl font-medium text-red-500">Erreur : le nombre de passagers n'a pas été récupéré.</p>
+        ) : (
+
+          <p className="text-2xl font-medium text-zinc-500">
           {passengersCount} siège{passengersCount > 1 ? "s" : ""} requis
         </p>
+        )}
       </div>
 
       {/* Confirm button */}
