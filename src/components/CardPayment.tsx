@@ -1,61 +1,88 @@
 import { vehicles } from "@/lib/definitions";
 import { CloseButton, Field, Input, Label } from "@headlessui/react";
 import { BriefcaseIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 interface CardPaymentProps {
   pending?: boolean;
   onConfirm?: () => void;
+  onCardInfoChange?: (name: string, number: string, expiration: string, cvc: string) => void;
 }
 
-export default function CardPayment({ onConfirm }: CardPaymentProps) {
+// Function to format card numbers
+const formatCardNumber = (value: string) => {
+  const cleaned = value.replace(/\D/g, "");
+  const limited = cleaned.substring(0, 16);
+  const formatted = limited.replace(/(\d{4})(?=\d)/g, "$1 ");
+
+  return formatted;
+};
+
+// Function to format expiration dates
+const formatExpirationDate = (value: string) => {
+  const cleaned = value.replace(/\D/g, "");
+  const limited = cleaned.substring(0, 6);
+
+  if (limited.length >= 2) {
+    return limited.substring(0, 2) + "/" + limited.substring(2);
+  }
+
+  return limited;
+};
+
+export default function CardPayment({ onConfirm, onCardInfoChange }: CardPaymentProps) {
+  // States to manage card information
+  const [cardName, setCardName] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiration, setCardExpiration] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
+
+  // State to manage form validity
   const [isValid, setIsValid] = useState(false);
 
-  const validateForm = useCallback(() => {
-    if (typeof window === "undefined") {
-      setIsValid(false);
-      return;
-    }
-
-    const cardName = (document.querySelector('input[name="card_name"]') as HTMLInputElement)?.value || "";
-    const cardNumber = (document.querySelector('input[name="card_number"]') as HTMLInputElement)?.value || "";
-    const cardExpiration = (document.querySelector('input[name="card_expiration"]') as HTMLInputElement)?.value || "";
-    const cardCvc = (document.querySelector('input[name="card_cvc"]') as HTMLInputElement)?.value || "";
-
-    const isNameValid = cardName.trim().length >= 2;
-    const isCardNumberValid = /^\d{16}$/.test(cardNumber.replace(/\s/g, "")); // 16 numbers
-    const isCvcValid = /^\d{3,4}$/.test(cardCvc); // 3 numbers
-    const isExpirationValid = cardExpiration.trim() !== "";
-
-    setIsValid(isNameValid && isCardNumberValid && isCvcValid && isExpirationValid);
-  }, []);
-
-  const handleConfirm = useCallback(() => {
-    onConfirm?.();
-  }, [onConfirm]);
-
+  // Selected vehicle
   const selectedVehicle = useMemo(() => {
     if (typeof window === "undefined") return null;
 
     const vehicleName = (document.getElementById("selected_vehicle") as HTMLInputElement)?.value;
 
     return vehicles.find((vehicle) => vehicle.name === vehicleName);
-  }, [window]);
+  }, []);
 
-  // const passengersInput =
-  //   typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
+  // Passengers & luggages input
   const passengersInput = useMemo(() => {
-    if (typeof window === undefined) return null;
+    if (typeof window === "undefined") return null;
 
     return (document.getElementById("passengersId") as HTMLInputElement)!;
-  }, [window]);
-  // const luggagesInput =
-  //   typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
+  }, []);
+
   const luggagesInput = useMemo(() => {
-    if (typeof window === undefined) return null;
+    if (typeof window === "undefined") return null;
 
     return (document.getElementById("luggagesId") as HTMLInputElement)!;
-  }, [window]);
+  }, []);
+
+  // Validate form fields
+  const validateForm = useCallback(() => {
+    const isNameValid = cardName.trim().length >= 4;
+    const isCardNumberValid = /^\d{15,16}$/.test(cardNumber.replace(/\s/g, ""));
+    const isCvcValid = /^\d{3,4}$/.test(cardCvc);
+    const isExpirationValid = /^\d{2}\/\d{4}$/.test(cardExpiration);
+
+    setIsValid(isNameValid && isCardNumberValid && isCvcValid && isExpirationValid);
+  }, [cardName, cardNumber, cardExpiration, cardCvc]);
+
+  useEffect(() => {
+    validateForm();
+  }, [validateForm]);
+
+  // Handle confirm button click
+  const handleConfirm = useCallback(() => {
+    if (onCardInfoChange) {
+      onCardInfoChange(cardName, cardNumber.replace(/\s/g, ""), cardExpiration, cardCvc);
+    }
+    onConfirm?.();
+  }, [cardName, cardNumber, cardExpiration, cardCvc, onConfirm, onCardInfoChange]);
 
   return (
     <div className="flex flex-col p-4 gap-12">
@@ -96,48 +123,59 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
           <Label className="form-label">Nom du titulaire de la carte</Label>
           <Input
             type="text"
-            name="card_name"
-            form="shared-ride-form"
-            onChange={validateForm}
+            value={cardName}
+            onChange={(e) => setCardName(e.target.value)}
             placeholder="Ex : Marie Dupont"
-            className="form-input"></Input>
+            className="form-input"
+          ></Input>
         </Field>
 
         <Field className="form-field">
           <Label className="form-label">Numéro de carte</Label>
           <Input
             type="text"
-            name="card_number"
+            value={cardNumber}
+            onChange={(e) => {
+              const formatted = formatCardNumber(e.target.value);
+              setCardNumber(formatted);
+            }}
             inputMode="numeric"
             pattern="\d*"
-            form="shared-ride-form"
-            onChange={validateForm}
             placeholder="Ex : 1234 1234 1234 1234"
-            className="form-input"></Input>
+            className="form-input"
+          ></Input>
         </Field>
 
         <Field className="form-field">
           <Label className="form-label">Date d&apos;expiration</Label>
           <Input
-            type="month"
-            name="card_expiration"
-            form="shared-ride-form"
-            onChange={validateForm}
-            min={new Date().toISOString().slice(0, 7)}
-            className="form-input"></Input>
+            type="text"
+            value={cardExpiration}
+            onChange={(e) => {
+              const formatted = formatExpirationDate(e.target.value);
+              setCardExpiration(formatted);
+            }}
+            inputMode="numeric"
+            pattern="\d*"
+            placeholder="Ex : 09/2026"
+            className="form-input"
+          ></Input>
         </Field>
 
         <Field className="form-field">
           <Label className="form-label">CVC</Label>
           <Input
             type="text"
-            name="card_cvc"
+            value={cardCvc}
+            onChange={(e) => {
+              const cleaned = e.target.value.replace(/\D/g, "").substring(0, 4);
+              setCardCvc(cleaned);
+            }}
             inputMode="numeric"
             pattern="\d*"
-            form="shared-ride-form"
-            onChange={validateForm}
             placeholder="Ex : 123"
-            className="form-input"></Input>
+            className="form-input"
+          ></Input>
         </Field>
       </div>
       <CloseButton onClick={handleConfirm} disabled={!isValid} className="btn-primary">
