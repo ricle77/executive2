@@ -12,12 +12,12 @@ export default function SharedRideStep3({ currentStep }: SharedRideStep3Props) {
   const [boosterSeatsCount, setBoosterSeatsCount] = useState<number>(0);
 
   const maxSeat = useMemo(() => {
-    if (currentStep === 3 && typeof window !== "undefined") {
-      const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
-      return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
+    if (typeof window !== "undefined") {
+      const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
+      return parseInt(passengersInput.value);
     }
     return 1;
-  }, [currentStep]); // ⚠️ Changer la dépendance et la logique associée
+  }, [currentStep]);
 
   const maxChildSeats = useMemo(() => Math.max(0, maxSeat - boosterSeatsCount), [maxSeat, boosterSeatsCount]);
   const maxBoosterSeats = useMemo(() => Math.max(0, maxSeat - childSeatsCount), [maxSeat, childSeatsCount]);
@@ -78,7 +78,8 @@ export default function SharedRideStep3({ currentStep }: SharedRideStep3Props) {
           <Textarea
             name="instructions"
             placeholder="Laissez un message à votre chauffeur si besoin."
-            className="form-textarea h-48"></Textarea>
+            className="form-textarea h-48"
+          ></Textarea>
         </Field>
       </div>
     </div>

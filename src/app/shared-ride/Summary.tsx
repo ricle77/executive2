@@ -15,6 +15,7 @@ interface SummaryProps {
   onModify: () => void;
 }
 
+// Function to format date and time
 const formatDateTime = (dateTimeString: string) => {
   if (!dateTimeString) return "";
 
@@ -30,6 +31,7 @@ const formatDateTime = (dateTimeString: string) => {
 };
 
 export default function Summary({ currentStep, onModify }: SummaryProps) {
+  // Function to get ride information
   const getRideInfo = useCallback(() => {
     if (currentStep !== 6 || typeof window === "undefined") return null;
 
@@ -46,6 +48,7 @@ export default function Summary({ currentStep, onModify }: SummaryProps) {
     };
   }, [currentStep]);
 
+  // Function to get selected vehicle
   const getSelectedVehicle = () => {
     if (currentStep !== 6 || typeof window === "undefined") return null;
 
@@ -57,6 +60,8 @@ export default function Summary({ currentStep, onModify }: SummaryProps) {
 
   const rideInfo = getRideInfo();
   const selectedVehicle = getSelectedVehicle();
+
+  // Get passengers and luggages input
   const passengersInput =
     typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
   const luggagesInput =

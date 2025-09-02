@@ -15,13 +15,13 @@ export default function SharedRideStep2({ currentStep, onValidation }: SharedRid
   const [selectedSeats, setSelectedSeats] = useState<string>("");
 
   const passengersCount = useMemo(() => {
-    if (typeof window === 'undefined') return 1;
+    if (typeof window === 'undefined') return null;
 
-    const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
-    return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
-  }, [currentStep]); // ⚠️ À tester plus profondément
+    const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
+    return parseInt(passengersInput.value);
+  }, [currentStep]);
 
-  // Validation
+  // Validation of the step
   const validateStep = useCallback(() => {
     const hasVehicle = selectedVehicle !== null;
     const hasSeats = selectedSeats !== "";

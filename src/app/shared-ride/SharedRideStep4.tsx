@@ -7,6 +7,7 @@ interface SharedRideStep4Props {
 }
 
 export default function SharedRideStep4({ currentStep, onValidation }: SharedRideStep4Props) {
+  // Validation of the step
   const validateStep = useCallback(() => {
     if (typeof window === "undefined") {
       if (onValidation) onValidation(false);
@@ -22,7 +23,7 @@ export default function SharedRideStep4({ currentStep, onValidation }: SharedRid
       firstName.trim() !== "" && lastName.trim() !== "" && email.trim() !== "" && phone.trim() !== "";
 
     if (onValidation) onValidation(allFieldsFilled);
-  }, [onValidation]); // ⚠️ À revoir ou à déléguer à la server action
+  }, [onValidation]);
 
   return (
     <div className={currentStep === 4 ? "" : "hidden"}>

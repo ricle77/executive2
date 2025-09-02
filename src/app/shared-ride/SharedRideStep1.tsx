@@ -51,11 +51,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   const [passengersCount, setPassengersCount] = useState<number>(1);
   const [luggagesCount, setLuggagesCount] = useState<number>(0);
 
-  useEffect(() => {
-    if (passengersCount < luggagesCount) setLuggagesCount(passengersCount);
-  }, [passengersCount]);
-
-  // Comboboxes functions
+  // Comboboxes variables
   const filteredDeparts = useMemo(() => {
     return departQuery === ""
       ? places
@@ -91,7 +87,11 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
     setLuggagesCount((prevLuggagesCount) => (prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount));
   }, []);
 
-  // Validation function
+  useEffect(() => {
+    if (passengersCount < luggagesCount) setLuggagesCount(passengersCount);
+  }, [passengersCount]);
+
+  // Validation of the step
   const validateStep = useCallback(() => {
     const dateValue = dateTimeRef.current?.value || "";
     const hasDate = dateValue.trim() !== "";
