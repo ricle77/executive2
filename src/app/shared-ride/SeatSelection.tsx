@@ -32,10 +32,10 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
       const isSelected = isSeatSelected(selectedSeats, seatNumber);
 
       if (isSelected) {
-        return <Image src="/icons/seat-selected.svg" className="size-20" alt="Siège sélectionné" />;
+        return <Image src="/icons/seat-selected.svg" width={80} height={80} alt="Siège sélectionné" />;
       }
 
-      return <Image src="/icons/seat-default.svg" className="size-20" alt="Siège disponible" />;
+      return <Image src="/icons/seat-default.svg" width={80} height={80} alt="Siège disponible" />;
     },
     [selectedSeats]
   );
