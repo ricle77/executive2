@@ -12,50 +12,30 @@ export default function SharedRideStep3({ currentStep }: SharedRideStep3Props) {
   const [boosterSeatsCount, setBoosterSeatsCount] = useState<number>(0);
 
   const maxSeat = useMemo(() => {
-    if (currentStep === 3 && typeof window !== 'undefined') {
+    if (currentStep === 3 && typeof window !== "undefined") {
       const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
       return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
     }
     return 1;
-  }, [currentStep]);
+  }, [currentStep]); // ⚠️ Changer la dépendance et la logique associée
 
   const maxChildSeats = useMemo(() => Math.max(0, maxSeat - boosterSeatsCount), [maxSeat, boosterSeatsCount]);
   const maxBoosterSeats = useMemo(() => Math.max(0, maxSeat - childSeatsCount), [maxSeat, childSeatsCount]);
 
   const incrementChildSeats = useCallback(() => {
-    setChildSeatsCount((prevCount) => {
-      if (prevCount < maxChildSeats) {
-        return prevCount + 1;
-      }
-      return prevCount;
-    });
+    setChildSeatsCount((prevCount) => (prevCount < maxChildSeats ? prevCount + 1 : prevCount));
   }, [maxChildSeats]);
 
   const decrementChildSeats = useCallback(() => {
-    setChildSeatsCount((prevCount) => {
-      if (prevCount > 0) {
-        return prevCount - 1;
-      }
-      return prevCount;
-    });
+    setChildSeatsCount((prevCount) => (prevCount > 0 ? prevCount - 1 : prevCount));
   }, []);
 
   const incrementBoosterSeats = useCallback(() => {
-    setBoosterSeatsCount((prevCount) => {
-      if (prevCount < maxBoosterSeats) {
-        return prevCount + 1;
-      }
-      return prevCount;
-    });
+    setBoosterSeatsCount((prevCount) => (prevCount < maxBoosterSeats ? prevCount + 1 : prevCount));
   }, [maxBoosterSeats]);
 
   const decrementBoosterSeats = useCallback(() => {
-    setBoosterSeatsCount((prevCount) => {
-      if (prevCount > 0) {
-        return prevCount - 1;
-      }
-      return prevCount;
-    });
+    setBoosterSeatsCount((prevCount) => (prevCount > 0 ? prevCount - 1 : prevCount));
   }, []);
 
   return (
@@ -98,8 +78,7 @@ export default function SharedRideStep3({ currentStep }: SharedRideStep3Props) {
           <Textarea
             name="instructions"
             placeholder="Laissez un message à votre chauffeur si besoin."
-            className="form-textarea h-48"
-          ></Textarea>
+            className="form-textarea h-48"></Textarea>
         </Field>
       </div>
     </div>

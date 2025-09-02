@@ -51,6 +51,10 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   const [passengersCount, setPassengersCount] = useState<number>(1);
   const [luggagesCount, setLuggagesCount] = useState<number>(0);
 
+  useEffect(() => {
+    if (passengersCount < luggagesCount) setLuggagesCount(passengersCount);
+  }, [passengersCount]);
+
   // Comboboxes functions
   const filteredDeparts = useMemo(() => {
     return departQuery === ""
@@ -66,45 +70,25 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
 
   // Passengers & luggages count functions
   const incrementPassengers = useCallback(() => {
-    setPassengersCount((prevPassengersCount) => {
-      if (prevPassengersCount < 8) {
-        return prevPassengersCount + 1;
-      }
-      return prevPassengersCount;
-    });
+    setPassengersCount((prevPassengersCount) =>
+      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount
+    );
   }, []);
 
   const decrementPassengers = useCallback(() => {
-    setPassengersCount((prevPassengersCount) => {
-      if (prevPassengersCount > 1) {
-        const newPassengersCount = prevPassengersCount - 1;
-
-        setLuggagesCount((prevLuggagesCount) =>
-          prevLuggagesCount > newPassengersCount ? newPassengersCount : prevLuggagesCount
-        );
-
-        return newPassengersCount;
-      }
-      return prevPassengersCount;
-    });
+    setPassengersCount((prevPassengersCount) =>
+      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount
+    );
   }, []);
 
   const incrementLuggages = useCallback(() => {
-    setLuggagesCount((prevLuggagesCount) => {
-      if (prevLuggagesCount <= passengersCount) {
-        return prevLuggagesCount + 1;
-      }
-      return prevLuggagesCount;
-    });
+    setLuggagesCount((prevLuggagesCount) =>
+      prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount // ⚠️ À voir pour les bagages bonus
+    );
   }, [passengersCount]);
 
   const decrementLuggages = useCallback(() => {
-    setLuggagesCount((prevLuggagesCount) => {
-      if (prevLuggagesCount > 0) {
-        return prevLuggagesCount - 1;
-      }
-      return prevLuggagesCount;
-    });
+    setLuggagesCount((prevLuggagesCount) => (prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount));
   }, []);
 
   // Validation function
@@ -155,8 +139,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                 value={selectedDepart}
                 onChange={setSelectedDepart}
                 name="depart"
-                onClose={() => setDepartQuery("")}
-              >
+                onClose={() => setDepartQuery("")}>
                 <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
                   <MapPinIcon className="w-12 text-yellow-300" />
 
@@ -168,14 +151,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                   />
                   <ComboboxOptions
                     anchor="bottom"
-                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible"
-                  >
+                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible">
                     {filteredDeparts.map((place) => (
                       <ComboboxOption
                         key={place.id}
                         value={place.name}
-                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100"
-                      >
+                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100">
                         {place.name}
                       </ComboboxOption>
                     ))}
@@ -192,8 +173,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                 value={selectedDestination}
                 onChange={setSelectedDestination}
                 name="destination"
-                onClose={() => setDestinationQuery("")}
-              >
+                onClose={() => setDestinationQuery("")}>
                 <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
                   <MapPinIcon className="w-12 text-yellow-300" />
                   <ComboboxInput
@@ -204,14 +184,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                   />
                   <ComboboxOptions
                     anchor="bottom"
-                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible"
-                  >
+                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible">
                     {filteredDestinations.map((place) => (
                       <ComboboxOption
                         key={place.id}
                         value={place.name}
-                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100"
-                      >
+                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100">
                         {place.name}
                       </ComboboxOption>
                     ))}
@@ -275,8 +253,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                 value={selectedDepart}
                 onChange={setSelectedDepart}
                 name="depart"
-                onClose={() => setDepartQuery("")}
-              >
+                onClose={() => setDepartQuery("")}>
                 <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
                   <MapPinIcon className="w-12 text-yellow-300" />
                   <ComboboxInput
@@ -287,14 +264,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                   />
                   <ComboboxOptions
                     anchor="bottom"
-                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible"
-                  >
+                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible">
                     {filteredDeparts.map((place) => (
                       <ComboboxOption
                         key={place.id}
                         value={place.name}
-                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100"
-                      >
+                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100">
                         {place.name}
                       </ComboboxOption>
                     ))}
@@ -311,8 +286,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                 value={selectedDestination}
                 onChange={setSelectedDestination}
                 name="destination"
-                onClose={() => setDestinationQuery("")}
-              >
+                onClose={() => setDestinationQuery("")}>
                 <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
                   <MapPinIcon className="w-12 text-yellow-300" />
                   <ComboboxInput
@@ -323,14 +297,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
                   />
                   <ComboboxOptions
                     anchor="bottom"
-                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible"
-                  >
+                    className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible">
                     {filteredDestinations.map((place) => (
                       <ComboboxOption
                         key={place.id}
                         value={place.name}
-                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100"
-                      >
+                        className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100">
                         {place.name}
                       </ComboboxOption>
                     ))}

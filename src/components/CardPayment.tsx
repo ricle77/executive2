@@ -1,7 +1,7 @@
 import { vehicles } from "@/lib/definitions";
 import { CloseButton, Field, Input, Label } from "@headlessui/react";
 import { BriefcaseIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 interface CardPaymentProps {
   pending?: boolean;
@@ -27,28 +27,35 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
     const isCvcValid = /^\d{3,4}$/.test(cardCvc); // 3 numbers
     const isExpirationValid = cardExpiration.trim() !== "";
 
-    const allValid = isNameValid && isCardNumberValid && isCvcValid && isExpirationValid;
-    setIsValid(allValid);
+    setIsValid(isNameValid && isCardNumberValid && isCvcValid && isExpirationValid);
   }, []);
 
   const handleConfirm = useCallback(() => {
     onConfirm?.();
   }, [onConfirm]);
 
-  const getSelectedVehicle = () => {
+  const selectedVehicle = useMemo(() => {
     if (typeof window === "undefined") return null;
 
-    const selectedVehicleInput = document.getElementById("selected_vehicle") as HTMLInputElement;
-    const vehicleName = selectedVehicleInput.value;
+    const vehicleName = (document.getElementById("selected_vehicle") as HTMLInputElement)?.value;
 
     return vehicles.find((vehicle) => vehicle.name === vehicleName);
-  };
+  }, [window]);
 
-  const selectedVehicle = getSelectedVehicle();
-  const passengersInput =
-    typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
-  const luggagesInput =
-    typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
+  // const passengersInput =
+  //   typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
+  const passengersInput = useMemo(() => {
+    if (typeof window === undefined) return null;
+
+    return (document.getElementById("passengersId") as HTMLInputElement)!;
+  }, [window]);
+  // const luggagesInput =
+  //   typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
+  const luggagesInput = useMemo(() => {
+    if (typeof window === undefined) return null;
+
+    return (document.getElementById("luggagesId") as HTMLInputElement)!;
+  }, [window]);
 
   return (
     <div className="flex flex-col p-4 gap-12">
@@ -93,8 +100,7 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
             form="shared-ride-form"
             onChange={validateForm}
             placeholder="Ex : Marie Dupont"
-            className="form-input"
-          ></Input>
+            className="form-input"></Input>
         </Field>
 
         <Field className="form-field">
@@ -107,8 +113,7 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
             form="shared-ride-form"
             onChange={validateForm}
             placeholder="Ex : 1234 1234 1234 1234"
-            className="form-input"
-          ></Input>
+            className="form-input"></Input>
         </Field>
 
         <Field className="form-field">
@@ -119,8 +124,7 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
             form="shared-ride-form"
             onChange={validateForm}
             min={new Date().toISOString().slice(0, 7)}
-            className="form-input"
-          ></Input>
+            className="form-input"></Input>
         </Field>
 
         <Field className="form-field">
@@ -133,8 +137,7 @@ export default function CardPayment({ onConfirm }: CardPaymentProps) {
             form="shared-ride-form"
             onChange={validateForm}
             placeholder="Ex : 123"
-            className="form-input"
-          ></Input>
+            className="form-input"></Input>
         </Field>
       </div>
       <CloseButton onClick={handleConfirm} disabled={!isValid} className="btn-primary">

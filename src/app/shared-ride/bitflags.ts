@@ -27,6 +27,7 @@ export function toggleSeat(bitflags: number, seatNumber: number): number {
 export function countSelectedSeats(bitflags: number): number {
   let count = 0;
   let temp = bitflags;
+
   while (temp) {
     count += temp & 1;
     temp >>= 1;

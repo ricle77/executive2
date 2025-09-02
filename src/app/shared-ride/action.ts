@@ -1,6 +1,7 @@
 "use server";
 
 import { rideSchema } from "@/lib/validation-schemas/ride";
+import { redirect } from "next/navigation";
 
 function validateForm(formData: FormData) {
   const { data, error } = rideSchema.safeParse({
@@ -34,8 +35,8 @@ function validateForm(formData: FormData) {
     card_cvc: formData.get("card_cvc"),
   });
 
-  if (error) return error.message;
-  else return { ...data };
+  if (error) return { success: false, message: error.message };
+  else return { success: true, message: null };
 }
 
 export async function rideOrderAction(prevState: any, formData: FormData) {
@@ -46,9 +47,9 @@ export async function rideOrderAction(prevState: any, formData: FormData) {
   }
 
   console.log("\n=== VALIDATION ===");
-  const validation = validateForm(formData);
+  const validated = validateForm(formData);
 
-  if (typeof validation === "string") return validation;
+  if (validated) redirect("/confirmation");
 
   // Retourner un message de succès pour l'instant
   return {

@@ -22,7 +22,7 @@ export default function SharedRideStep4({ currentStep, onValidation }: SharedRid
       firstName.trim() !== "" && lastName.trim() !== "" && email.trim() !== "" && phone.trim() !== "";
 
     if (onValidation) onValidation(allFieldsFilled);
-  }, [onValidation]);
+  }, [onValidation]); // ⚠️ À revoir ou à déléguer à la server action
 
   return (
     <div className={currentStep === 4 ? "" : "hidden"}>

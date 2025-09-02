@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { countSelectedSeats, isSeatSelected, toggleSeat } from "./bitflags";
 import { CloseButton } from "@headlessui/react";
 import { ArrowUpIcon } from "@heroicons/react/24/solid";
+import Image from "next/image";
 
 interface SeatSelectionProps {
   vehicle: any;
@@ -13,15 +14,13 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
   const [selectedSeats, setSelectedSeats] = useState<number>(0);
 
   const passengersCount = useMemo(() => {
-    if (typeof window === 'undefined') return 1;
+    if (typeof window === "undefined") return 1;
 
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
     return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
-  }, []);
+  }, []); // ⚠️ Changer la dépendance et la logique associée
 
-  const selectedCount = useMemo(() => {
-    return countSelectedSeats(selectedSeats);
-  }, [selectedSeats]);
+  const selectedCount = useMemo(() => countSelectedSeats(selectedSeats), [selectedSeats]);
 
   const handleSeatClick = useCallback((seatNumber: number) => {
     // Toggle seat state (selected <-> not selected)
@@ -33,10 +32,10 @@ export default function SeatSelection({ vehicle, onVehicleSelect, onSeatsSelect 
       const isSelected = isSeatSelected(selectedSeats, seatNumber);
 
       if (isSelected) {
-        return <img src="/icons/seat-selected.svg" className="size-20" alt="Siège sélectionné" />;
+        return <Image src="/icons/seat-selected.svg" className="size-20" alt="Siège sélectionné" />;
       }
 
-      return <img src="/icons/seat-default.svg" className="size-20" alt="Siège disponible" />;
+      return <Image src="/icons/seat-default.svg" className="size-20" alt="Siège disponible" />;
     },
     [selectedSeats]
   );

@@ -19,7 +19,7 @@ export default function SharedRideStep2({ currentStep, onValidation }: SharedRid
 
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement | null;
     return passengersInput ? parseInt(passengersInput.value) || 1 : 1;
-  }, [currentStep]);
+  }, [currentStep]); // ⚠️ À tester plus profondément
 
   // Validation
   const validateStep = useCallback(() => {
