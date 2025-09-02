@@ -45,12 +45,13 @@ export default function SharedRidePage() {
 
   const handleBackClick = useCallback(() => {
     if (currentStep === 1) {
-      router.push("/");
+      router.back();
     } else {
       setCurrentStep((prevStep) => prevStep - 1);
     }
   }, [currentStep, router]);
 
+  // Summary functions
   const handleSummary = useCallback(() => {
     setCurrentStep(6);
   }, []);
@@ -81,6 +82,8 @@ export default function SharedRidePage() {
             </div>
           </>
         )}
+
+        {/* Specific title for summary (step 6) */}
         {currentStep === 6 && (
           <div className="flex flex-col gap-16 text-white">
             <span className="text-5xl font-bold">Récapitulatif de votre course</span>
