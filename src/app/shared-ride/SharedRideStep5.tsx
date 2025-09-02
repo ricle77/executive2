@@ -1,8 +1,8 @@
 import CardPayment from "@/components/CardPayment";
 import Modal from "@/components/Modal";
 import SelectCard from "@/components/SelectCard";
-import { Button } from "@headlessui/react";
 import { CreditCardIcon, DevicePhoneMobileIcon } from "@heroicons/react/24/solid";
+import { useState } from "react";
 
 interface SharedRideStep5Props {
   currentStep: number;
@@ -10,8 +10,19 @@ interface SharedRideStep5Props {
 }
 
 export default function SharedRideStep5({ currentStep, onConfirm }: SharedRideStep5Props) {
+  const [cardName, setCardName] = useState<string>("");
+  const [cardNumber, setCardNumber] = useState<string>("");
+  const [cardExpiration, setCardExpiration] = useState<string>("");
+  const [cardCvc, setCardCvc] = useState<string>("");
+
   return (
     <div className={currentStep === 5 ? "h-full" : "hidden"}>
+      {/* Hidden inputs for card details */}
+      <input type="hidden" name="card_name" value={cardName} />
+      <input type="hidden" name="card_number" value={cardNumber} />
+      <input type="hidden" name="card_expiration" value={cardExpiration} />
+      <input type="hidden" name="card_cvc" value={cardCvc} />
+
       <div className="h-full flex flex-col items-center justify-center px-16 pt-16 gap-16">
         <Modal
           button={
@@ -27,7 +38,15 @@ export default function SharedRideStep5({ currentStep, onConfirm }: SharedRideSt
           title="Carte bancaire"
           className="w-full max-w-3xl bg-white rounded-3xl"
         >
-          <CardPayment onConfirm={onConfirm} />
+          <CardPayment
+            onConfirm={onConfirm}
+            onCardInfoChange={(name, number, expiration, cvc) => {
+              setCardName(name);
+              setCardNumber(number);
+              setCardExpiration(expiration);
+              setCardCvc(cvc);
+            }}
+          />
         </Modal>
 
         <SelectCard direction="row">
