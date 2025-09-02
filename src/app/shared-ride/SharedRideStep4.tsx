@@ -54,7 +54,7 @@ export default function SharedRideStep4({ currentStep, onValidation }: SharedRid
         <Field className="form-field">
           <Label className="form-label">Email</Label>
           <Input
-            type="text"
+            type="email"
             name="email"
             onChange={validateStep}
             placeholder="Ex : marie.dupont@gmail.com"
