@@ -86,8 +86,8 @@ export default function SharedRidePage() {
         {/* Specific title for summary (step 6) */}
         {currentStep === 6 && (
           <div className="flex flex-col gap-16 text-white">
-            <span className="text-5xl font-bold">Récapitulatif de votre course</span>
-            <span className="text-3xl font-semibold">Vérifiez vos informations avant de confirmer</span>
+            <h1 className="text-5xl font-bold">Récapitulatif de votre course</h1>
+            <p className="text-3xl font-semibold">Vérifiez vos informations avant de confirmer</p>
           </div>
         )}
       </div>
