@@ -15,7 +15,6 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
     if (typeof window !== "undefined") {
       const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
 
-      // Test debug
       if (!passengersInput || !passengersInput.value) return 1;
 
       return parseInt(passengersInput.value);

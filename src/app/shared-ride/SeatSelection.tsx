@@ -34,7 +34,6 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
 
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
 
-    // Test debug
     if (!passengersInput || !passengersInput.value) return 1;
 
     return parseInt(passengersInput.value);
