@@ -9,7 +9,7 @@ interface Step {
   isLast: boolean;
 }
 
-function generateSteps(currentStep: number, totalSteps: number = 5): Step[] {
+function generateSteps(currentStep: number, totalSteps: number = 6): Step[] {
   return Array.from({ length: totalSteps }, (_, index) => {
     const stepNumber = index + 1;
     return {

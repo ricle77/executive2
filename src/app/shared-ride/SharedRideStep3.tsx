@@ -1,7 +1,7 @@
-import Counter from "@/components/Counter";
+import { useCallback, useMemo, useState } from "react";
 import { Field, Label, Textarea } from "@headlessui/react";
 import { FaceSmileIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { useCallback, useMemo, useState } from "react";
+import Counter from "@/components/Counter";
 
 interface SharedRideStep3Props {
   currentStep: number;

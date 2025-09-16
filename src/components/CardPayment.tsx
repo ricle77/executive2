@@ -1,12 +1,9 @@
-import { vehicles } from "@/lib/definitions";
-import { CloseButton, Field, Input, Label } from "@headlessui/react";
-import { BriefcaseIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button, Field, Input, Label } from "@headlessui/react";
+import { useCallback, useEffect, useState } from "react";
 
 interface CardPaymentProps {
   pending?: boolean;
-  onConfirm?: () => void;
-  onCardInfoChange?: (name: string, number: string, expiration: string, cvc: string) => void;
+  formId?: string;
 }
 
 // Function to format card numbers
@@ -30,7 +27,7 @@ const formatExpirationDate = (value: string) => {
   return limited;
 };
 
-export default function CardPayment({ onConfirm, onCardInfoChange }: CardPaymentProps) {
+export default function CardPayment({ formId }: CardPaymentProps) {
   // States to manage card information
   const [cardName, setCardName] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -39,28 +36,6 @@ export default function CardPayment({ onConfirm, onCardInfoChange }: CardPayment
 
   // State to manage form validity
   const [isValid, setIsValid] = useState(false);
-
-  // Selected vehicle
-  const selectedVehicle = useMemo(() => {
-    if (typeof window === "undefined") return null;
-
-    const vehicleName = (document.getElementById("selected_vehicle") as HTMLInputElement)?.value;
-
-    return vehicles.find((vehicle) => vehicle.name === vehicleName);
-  }, []);
-
-  // Passengers & luggages input
-  const passengersInput = useMemo(() => {
-    if (typeof window === "undefined") return null;
-
-    return (document.getElementById("passengersId") as HTMLInputElement)!;
-  }, []);
-
-  const luggagesInput = useMemo(() => {
-    if (typeof window === "undefined") return null;
-
-    return (document.getElementById("luggagesId") as HTMLInputElement)!;
-  }, []);
 
   // Validate form fields
   const validateForm = useCallback(() => {
@@ -76,48 +51,14 @@ export default function CardPayment({ onConfirm, onCardInfoChange }: CardPayment
     validateForm();
   }, [validateForm]);
 
-  // Handle confirm button click
-  const handleConfirm = useCallback(() => {
-    if (onCardInfoChange) {
-      onCardInfoChange(cardName, cardNumber.replace(/\s/g, ""), cardExpiration, cardCvc);
-    }
-    onConfirm?.();
-  }, [cardName, cardNumber, cardExpiration, cardCvc, onConfirm, onCardInfoChange]);
-
   return (
     <div className="flex flex-col p-4 gap-12">
-      {selectedVehicle ? (
-        <div>
-          <div className="flex items-center justify-between text-start px-10 py-8 rounded-2xl border border-zinc-300 active:bg-zinc-50 active:border-zinc-400">
-            {/* Vehicle icon */}
-            <img src={selectedVehicle.icon} className="w-40" alt={selectedVehicle.name} />
+      {/* Hidden inputs */}
+      <input type="hidden" name="card_name" form={formId} value={cardName} />
+      <input type="hidden" name="card_number" form={formId} value={cardNumber.replace(/\s/g, "")} />
+      <input type="hidden" name="card_expiration" form={formId} value={cardExpiration} />
+      <input type="hidden" name="card_cvc" form={formId} value={cardCvc} />
 
-            {/* Vehicle info */}
-            <div className="flex flex-col">
-              <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.name}</span>
-
-              <div className="flex items-center gap-2">
-                <span className="text-2xl font-medium text-zinc-500">Partagée</span>
-                <UsersIcon className="w-8 text-yellow-300" />
-
-                <span className="text-2xl font-semibold text-zinc-900">{passengersInput?.value}</span>
-
-                <BriefcaseIcon className="w-8 text-yellow-300" />
-                <span className="text-2xl font-semibold text-zinc-900">{luggagesInput?.value}</span>
-              </div>
-            </div>
-
-            {/* Price */}
-            <div className="flex flex-col">
-              <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.price}</span>
-              <span className="text-2xl font-medium text-zinc-500">Prix total</span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <p>Aucun véhicule sélectionné</p>
-      )}
-      <p className="text-2xl font-medium text-zinc-500">Vous pourrez confirmer votre trajet après le paiement.</p>
       <div className="flex flex-col gap-8">
         <Field className="form-field">
           <Label className="form-label">Nom du titulaire de la carte</Label>
@@ -178,9 +119,9 @@ export default function CardPayment({ onConfirm, onCardInfoChange }: CardPayment
           ></Input>
         </Field>
       </div>
-      <CloseButton onClick={handleConfirm} disabled={!isValid} className="btn-primary">
-        Confirmer les informations
-      </CloseButton>
+      <Button type="submit" form={formId} disabled={!isValid} className="btn-secondary">
+        Payer et finaliser la commande
+      </Button>
     </div>
   );
 }
