@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Field, RadioGroup, Radio } from "@headlessui/react";
 import { BriefcaseIcon, UsersIcon, CheckCircleIcon } from "@heroicons/react/24/solid";
 import { vehicles } from "@/lib/definitions";
+import Image from "next/image";
 
 interface ClassicRideStep2Props {
   currentStep: number;
@@ -15,14 +16,14 @@ export default function ClassicRideStep2({ currentStep, onValidation }: ClassicR
   const passengersCount = useMemo(() => {
     if (typeof window === "undefined") return 1;
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
-    return passengersInput ? parseInt(passengersInput.value) : 1;
-  }, [currentStep]);
+    return passengersInput ? parseInt(passengersInput.value, 10) : 1;
+  }, []);
 
   const luggagesCount = useMemo(() => {
     if (typeof window === "undefined") return 0;
     const luggagesInput = document.getElementById("luggagesId") as HTMLInputElement;
-    return luggagesInput ? parseInt(luggagesInput.value) : 0;
-  }, [currentStep]);
+    return luggagesInput ? parseInt(luggagesInput.value, 10) : 0;
+  }, []);
 
   // Check if vehicle is suitable for passenger/luggage requirements
   const isVehicleSuitable = useCallback(
@@ -63,7 +64,7 @@ export default function ClassicRideStep2({ currentStep, onValidation }: ClassicR
                     }`}
                   >
                     {/* Vehicle icon */}
-                    <img src={vehicle.icon} className="w-40 object-contain" alt={vehicle.name} />
+                    <Image src={vehicle.icon} className="w-40 object-contain" alt={vehicle.name} />
 
                     {/* Vehicle info */}
                     <div className="flex-1 flex flex-col gap-4">
