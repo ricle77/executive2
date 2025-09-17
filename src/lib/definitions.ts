@@ -13,15 +13,9 @@ export const airports = [
   { id: 7, name: "Aéroport Orly" },
 ];
 
-export const stations = [
-  { id: 8, name: "Gare de Chantilly" },
-];
+export const stations = [{ id: 8, name: "Gare de Chantilly" }];
 
-export const allPlaces = [
-  ...hotels,
-  ...airports,
-  ...stations,
-];
+export const allPlaces = [...hotels, ...airports, ...stations];
 
 export const vehicles = [
   {

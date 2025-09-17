@@ -23,6 +23,13 @@ export const createClient = cache(() => {
       async getAll() {
         return (await cookieStore).getAll();
       },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(async ({ name, value, options }) =>
+            (await cookieStore).set(name, value, options)
+          );
+        } catch {}
+      },
     },
   });
 });

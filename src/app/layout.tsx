@@ -1,10 +1,9 @@
 import "@/styles/globals.css";
-import { manrope } from "@/styles/fonts";
 
 import type { Metadata } from "next";
-
 import Header from "@/components/Header";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
+import { manrope } from "@/styles/fonts";
 
 export const metadata: Metadata = {
   title: "Executive Transfers",

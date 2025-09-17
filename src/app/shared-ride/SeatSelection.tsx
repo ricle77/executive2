@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpIcon } from "@heroicons/react/24/solid";
-import { countSelectedSeats, isSeatSelected, toggleSeat } from "../../utils/rideOrder/bitflags";
 import Image from "next/image";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  countSelectedSeats,
+  isSeatSelected,
+  toggleSeat,
+} from "../../utils/rideOrder/bitflags";
 
 interface SeatSelectionProps {
   onSeatsSelect: (seats: string) => void;
@@ -10,7 +14,11 @@ interface SeatSelectionProps {
 // Vehicle layout (can be expanded for more vehicles)
 const vehicleLayout = {
   rows: [
-    [{ type: "driver" }, { type: "seat", number: 1 }, { type: "seat", number: 2 }],
+    [
+      { type: "driver" },
+      { type: "seat", number: 1 },
+      { type: "seat", number: 2 },
+    ],
     [
       { type: "seat", number: 3 },
       { type: "seat", number: 4 },
@@ -32,14 +40,19 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
   const passengersCount = useMemo(() => {
     if (typeof window === "undefined") return null;
 
-    const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
+    const passengersInput = document.getElementById(
+      "passengersId",
+    ) as HTMLInputElement;
 
     if (!passengersInput || !passengersInput.value) return 1;
 
-    return parseInt(passengersInput.value);
+    return parseInt(passengersInput.value, 10);
   }, []);
 
-  const selectedCount = useMemo(() => countSelectedSeats(selectedSeats), [selectedSeats]);
+  const selectedCount = useMemo(
+    () => countSelectedSeats(selectedSeats),
+    [selectedSeats],
+  );
 
   // Seats management handlers
   const handleSeatClick = useCallback(
@@ -48,7 +61,7 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
       setSelectedSeats(newSeats);
       onSeatsSelect(newSeats.toString());
     },
-    [selectedSeats, onSeatsSelect]
+    [selectedSeats, onSeatsSelect],
   );
 
   useEffect(() => {
@@ -60,18 +73,38 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
       const isSelected = isSeatSelected(selectedSeats, seatNumber);
 
       if (isSelected) {
-        return <Image src="/icons/seat-selected.svg" width={80} height={80} alt="Siège sélectionné" />;
+        return (
+          <Image
+            src="/icons/seat-selected.svg"
+            width={80}
+            height={80}
+            alt="Siège sélectionné"
+          />
+        );
       }
 
-      return <Image src="/icons/seat-default.svg" width={80} height={80} alt="Siège disponible" />;
+      return (
+        <Image
+          src="/icons/seat-default.svg"
+          width={80}
+          height={80}
+          alt="Siège disponible"
+        />
+      );
     },
-    [selectedSeats]
+    [selectedSeats],
   );
 
   // Render seat based on its type
   const renderSeat = (seat: any) => {
     if (seat.type === "driver") {
-      return <Image src="/icons/driver-wheel.svg" className="size-20" alt="Chauffeur" />;
+      return (
+        <Image
+          src="/icons/driver-wheel.svg"
+          className="size-20"
+          alt="Chauffeur"
+        />
+      );
     }
 
     if (seat.type === "seat") {
@@ -92,7 +125,9 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
         <div className="flex flex-col items-center p-8 gap-8">
           <div className="flex gap-2">
             <ArrowUpIcon className="w-8" />
-            <span className="text-3xl font-semibold text-zinc-500">Avant du véhicule</span>
+            <span className="text-3xl font-semibold text-zinc-500">
+              Avant du véhicule
+            </span>
             <ArrowUpIcon className="w-8" />
           </div>
 
@@ -112,20 +147,44 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
         {/* Icons legend */}
         <div className="w-full grid grid-cols-2 gap-4 bg-zinc-50 rounded-b-2xl border border-zinc-300">
           <div className="flex items-center gap-4 mx-auto py-8">
-            <Image src="/icons/driver-wheel.svg" className="size-12" alt="Chauffeur" />
-            <span className="text-3xl font-medium text-zinc-700">Chauffeur</span>
+            <Image
+              src="/icons/driver-wheel.svg"
+              className="size-12"
+              alt="Chauffeur"
+            />
+            <span className="text-3xl font-medium text-zinc-700">
+              Chauffeur
+            </span>
           </div>
           <div className="flex items-center gap-4 mx-auto py-8">
-            <Image src="/icons/seat-selected.svg" className="size-12" alt="Siège sélectionné" />
-            <span className="text-3xl font-medium text-zinc-700">Sélectionné</span>
+            <Image
+              src="/icons/seat-selected.svg"
+              className="size-12"
+              alt="Siège sélectionné"
+            />
+            <span className="text-3xl font-medium text-zinc-700">
+              Sélectionné
+            </span>
           </div>
           <div className="flex items-center gap-4 mx-auto pb-8">
-            <Image src="/icons/seat-default.svg" className="size-12" alt="Siège disponible" />
-            <span className="text-3xl font-medium text-zinc-700">Disponible</span>
+            <Image
+              src="/icons/seat-default.svg"
+              className="size-12"
+              alt="Siège disponible"
+            />
+            <span className="text-3xl font-medium text-zinc-700">
+              Disponible
+            </span>
           </div>
           <div className="flex items-center gap-4 mx-auto pb-8">
-            <Image src="/icons/seat-disabled.svg" className="size-12" alt="Siège indisponible" />
-            <span className="text-3xl font-medium text-zinc-700">Indisponible</span>
+            <Image
+              src="/icons/seat-disabled.svg"
+              className="size-12"
+              alt="Siège indisponible"
+            />
+            <span className="text-3xl font-medium text-zinc-700">
+              Indisponible
+            </span>
           </div>
         </div>
       </div>
@@ -133,7 +192,8 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
       {/* Number of seats chosen */}
       <div className="flex items-center justify-center gap-4">
         <p className="text-4xl font-semibold text-zinc-900">
-          {selectedCount} siège{selectedCount > 1 ? "s" : ""} sélectionné{selectedCount > 1 ? "s" : ""}
+          {selectedCount} siège{selectedCount > 1 ? "s" : ""} sélectionné
+          {selectedCount > 1 ? "s" : ""}
         </p>
         {passengersCount === null ? (
           <p className="text-4xl font-medium text-red-500">

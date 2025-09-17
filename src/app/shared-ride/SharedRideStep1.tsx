@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Field, Label, Input, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { BriefcaseIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { hotels } from "@/lib/definitions";
-import LocationCombobox from "@/components/LocationCombobox";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Counter from "@/components/Counter";
+import LocationCombobox from "@/components/LocationCombobox";
+import { hotels } from "@/lib/definitions";
 import TripDirectionSelector from "./TripDirectionSelector";
 
 interface SharedRideStep1Props {

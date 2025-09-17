@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import SeatSelection from "./SeatSelection";
 import { countSelectedSeats } from "../../utils/rideOrder/bitflags";
+import SeatSelection from "./SeatSelection";
 
 interface SharedRideStep2Props {
   currentStep: number;
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function SharedRideStep2({ currentStep, onValidation }: SharedRideStep2Props) {
+export default function SharedRideStep2({
+  currentStep,
+  onValidation,
+}: SharedRideStep2Props) {
   const [selectedSeats, setSelectedSeats] = useState<string>("");
 
   const passengersCount = useMemo(() => {
     if (typeof window === "undefined") return null;
 
-    const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
+    const passengersInput = document.getElementById(
+      "passengersId",
+    ) as HTMLInputElement;
 
     if (!passengersInput || !passengersInput.value) return 1;
 
@@ -27,7 +32,9 @@ export default function SharedRideStep2({ currentStep, onValidation }: SharedRid
     let isValid = hasSeats;
 
     if (isValid && passengersCount) {
-      const selectedSeatsCount = countSelectedSeats(parseInt(selectedSeats, 10));
+      const selectedSeatsCount = countSelectedSeats(
+        parseInt(selectedSeats, 10),
+      );
       isValid = selectedSeatsCount === passengersCount;
     }
 

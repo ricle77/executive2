@@ -1,23 +1,18 @@
 "use client";
 
-import { useActionState, useCallback, useState } from "react";
-import Form from "next/form";
-import { useRouter } from "next/navigation";
-
 import { Button } from "@headlessui/react";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
-
-import { rideOrderAction } from "../../utils/rideOrder/action";
-
+import Form from "next/form";
+import { useRouter } from "next/navigation";
+import { useActionState, useCallback, useState } from "react";
 import ProgressBar from "@/components/ProgressBar";
-import Summary from "@/components/Summary";
-
-import ClassicRideStep1 from "./ClassicRideStep1";
-import ClassicRideStep2 from "./ClassicRideStep2";
-
 import RideStep3 from "@/components/rideOrder/RideStep3";
 import RideStep4 from "@/components/rideOrder/RideStep4";
 import RideStep6 from "@/components/rideOrder/RideStep6";
+import Summary from "@/components/Summary";
+import { rideOrderAction } from "../../utils/rideOrder/action";
+import ClassicRideStep1 from "./ClassicRideStep1";
+import ClassicRideStep2 from "./ClassicRideStep2";
 
 const stepTitles = [
   "On vous emmène où aujourd'hui ?",
@@ -39,7 +34,10 @@ export default function ClassicRidePage() {
   const [step4Valid, setStep4Valid] = useState<boolean>(false);
 
   // Form action state
-  const [_message, formAction, _pending] = useActionState(rideOrderAction, null);
+  const [_message, formAction, _pending] = useActionState(
+    rideOrderAction,
+    null,
+  );
 
   // Form navigation functions
   const handleNextClick = useCallback(() => {
@@ -82,7 +80,9 @@ export default function ClassicRidePage() {
 
             <p className="text-3xl font-semibold">Étape {currentStep}</p>
           </div>
-          <h2 className="text-4xl font-bold text-white">{stepTitles[currentStep - 1]}</h2>
+          <h2 className="text-4xl font-bold text-white">
+            {stepTitles[currentStep - 1]}
+          </h2>
         </div>
       </div>
 
@@ -90,15 +90,25 @@ export default function ClassicRidePage() {
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
           <Form action={formAction} id="classic-ride-form" className="h-full">
-            <ClassicRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
+            <ClassicRideStep1
+              currentStep={currentStep}
+              onValidation={setStep1Valid}
+            />
 
-            <ClassicRideStep2 currentStep={currentStep} onValidation={setStep2Valid} />
+            <ClassicRideStep2
+              currentStep={currentStep}
+              onValidation={setStep2Valid}
+            />
 
             <RideStep3 currentStep={currentStep} />
 
             <RideStep4 currentStep={currentStep} onValidation={setStep4Valid} />
 
-            <Summary currentStep={currentStep} onModify={handleModify} rideType="classic" />
+            <Summary
+              currentStep={currentStep}
+              onModify={handleModify}
+              rideType="classic"
+            />
 
             <RideStep6 currentStep={currentStep} formId="classic-ride-form" />
 
@@ -111,7 +121,9 @@ export default function ClassicRidePage() {
                     (currentStep === 2 && !step2Valid) ||
                     (currentStep === 4 && !step4Valid)
                   }
-                  className={currentStep === 5 ? "btn-secondary" : "btn-primary"}
+                  className={
+                    currentStep === 5 ? "btn-secondary" : "btn-primary"
+                  }
                 >
                   {currentStep === 5 ? "Confirmer et payer" : "Suivant"}
                 </Button>

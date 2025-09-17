@@ -1,4 +1,3 @@
-import { vehicles } from "@/lib/definitions";
 import { Button } from "@headlessui/react";
 import {
   ArrowsRightLeftIcon,
@@ -10,6 +9,7 @@ import {
 } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import { useCallback } from "react";
+import { vehicles } from "@/lib/definitions";
 
 interface SummaryProps {
   currentStep: number;
@@ -32,15 +32,27 @@ const formatDateTime = (dateTimeString: string) => {
   });
 };
 
-export default function Summary({ currentStep, onModify, rideType }: SummaryProps) {
+export default function Summary({
+  currentStep,
+  onModify,
+  rideType,
+}: SummaryProps) {
   // Function to get ride information
   const getRideInfo = useCallback(() => {
     if (currentStep !== 5 || typeof window === "undefined") return null;
 
-    const departInput = document.querySelector('input[name="depart"]') as HTMLInputElement;
-    const destinationInput = document.querySelector('input[name="destination"]') as HTMLInputElement;
-    const dateTimeInput = document.querySelector('input[name="date_time"]') as HTMLInputElement;
-    const dateTimeReturnInput = document.querySelector('input[name="date_time_return"]') as HTMLInputElement;
+    const departInput = document.querySelector(
+      'input[name="depart"]',
+    ) as HTMLInputElement;
+    const destinationInput = document.querySelector(
+      'input[name="destination"]',
+    ) as HTMLInputElement;
+    const dateTimeInput = document.querySelector(
+      'input[name="date_time"]',
+    ) as HTMLInputElement;
+    const dateTimeReturnInput = document.querySelector(
+      'input[name="date_time_return"]',
+    ) as HTMLInputElement;
 
     return {
       depart: departInput?.value || "",
@@ -58,7 +70,9 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
       return vehicles.find((vehicle) => vehicle.name === "Minibus");
     }
 
-    const selectedVehicleInput = document.getElementById("selected_vehicle") as HTMLInputElement;
+    const selectedVehicleInput = document.getElementById(
+      "selected_vehicle",
+    ) as HTMLInputElement;
     const vehicleName = selectedVehicleInput?.value || "";
     return vehicles.find((vehicle) => vehicle.name === vehicleName) || null;
   };
@@ -68,9 +82,13 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
 
   // Get passengers and luggages input
   const passengersInput =
-    typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
+    typeof window !== "undefined"
+      ? (document.getElementById("passengersId") as HTMLInputElement | null)
+      : null;
   const luggagesInput =
-    typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
+    typeof window !== "undefined"
+      ? (document.getElementById("luggagesId") as HTMLInputElement | null)
+      : null;
 
   return (
     <div className={currentStep === 5 ? "flex flex-col" : "hidden"}>
@@ -79,27 +97,43 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
           <div>
             <div className="flex items-center justify-between text-start px-10 py-8 rounded-2xl border border-zinc-300">
               {/* Vehicle icon */}
-              <Image src={selectedVehicle.icon} className="w-40" alt={selectedVehicle.name} />
+              <Image
+                src={selectedVehicle.icon}
+                className="w-40"
+                alt={selectedVehicle.name}
+              />
 
               {/* Vehicle info */}
               <div className="flex flex-col">
-                <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.name}</span>
+                <span className="text-4xl font-semibold text-zinc-900">
+                  {selectedVehicle.name}
+                </span>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl font-medium text-zinc-500">Partagée</span>
+                  <span className="text-2xl font-medium text-zinc-500">
+                    Partagée
+                  </span>
                   <UsersIcon className="w-8 text-yellow-300" />
 
-                  <span className="text-2xl font-semibold text-zinc-900">{passengersInput?.value}</span>
+                  <span className="text-2xl font-semibold text-zinc-900">
+                    {passengersInput?.value}
+                  </span>
 
                   <BriefcaseIcon className="w-8 text-yellow-300" />
-                  <span className="text-2xl font-semibold text-zinc-900">{luggagesInput?.value}</span>
+                  <span className="text-2xl font-semibold text-zinc-900">
+                    {luggagesInput?.value}
+                  </span>
                 </div>
               </div>
 
               {/* Price */}
               <div className="flex flex-col">
-                <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.price}</span>
-                <span className="text-2xl font-medium text-zinc-500">Prix total</span>
+                <span className="text-4xl font-semibold text-zinc-900">
+                  {selectedVehicle.price}
+                </span>
+                <span className="text-2xl font-medium text-zinc-500">
+                  Prix total
+                </span>
               </div>
             </div>
           </div>
@@ -114,19 +148,24 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
               <div className="flex items-center gap-8">
                 <MapPinIcon className="w-12 text-yellow-300" />
                 <p className="font-semibold text-zinc-900">
-                  Départ : <span className="font-normal">{rideInfo.depart}</span>
+                  Départ :{" "}
+                  <span className="font-normal">{rideInfo.depart}</span>
                 </p>
               </div>
               <div className="flex items-center gap-8">
                 <FlagIcon className="w-12 text-yellow-300" />
                 <p className="font-semibold text-zinc-900">
-                  Destination : <span className="font-normal">{rideInfo.destination}</span>
+                  Destination :{" "}
+                  <span className="font-normal">{rideInfo.destination}</span>
                 </p>
               </div>
               <div className="flex items-center gap-8">
                 <CalendarDaysIcon className="w-12 text-yellow-300" />
                 <p className="font-semibold text-zinc-900">
-                  Date : <span className="font-normal">{formatDateTime(rideInfo.dateTime)}</span>
+                  Date :{" "}
+                  <span className="font-normal">
+                    {formatDateTime(rideInfo.dateTime)}
+                  </span>
                 </p>
               </div>
             </div>
@@ -136,31 +175,40 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
                 <div className="flex items-center gap-8">
                   <MapPinIcon className="w-12 text-yellow-300" />
                   <p className="font-semibold text-zinc-900">
-                    Départ : <span className="font-normal">{rideInfo.destination}</span>
+                    Départ :{" "}
+                    <span className="font-normal">{rideInfo.destination}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-8">
                   <FlagIcon className="w-12 text-yellow-300" />
                   <p className="font-semibold text-zinc-900">
-                    Destination : <span className="font-normal">{rideInfo.depart}</span>
+                    Destination :{" "}
+                    <span className="font-normal">{rideInfo.depart}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-8">
                   <CalendarDaysIcon className="w-12 text-yellow-300" />
                   <p className="font-semibold text-zinc-900">
-                    Date : <span className="font-normal">{formatDateTime(rideInfo.dateTimeReturn)}</span>
+                    Date :{" "}
+                    <span className="font-normal">
+                      {formatDateTime(rideInfo.dateTimeReturn)}
+                    </span>
                   </p>
                 </div>
               </div>
             ) : (
               <div className="flex items-center justify-center gap-4 px-10 py-8 rounded-2xl border border-zinc-300">
                 <ArrowsRightLeftIcon className="w-12 text-zinc-500" />
-                <p className="text-3xl text-zinc-500">Pas de retour prévu pour cette course</p>
+                <p className="text-3xl text-zinc-500">
+                  Pas de retour prévu pour cette course
+                </p>
               </div>
             )}
           </>
         ) : (
-          <p className="text-3xl font-semibold text-zinc-900">Aucune information de trajet disponible</p>
+          <p className="text-3xl font-semibold text-zinc-900">
+            Aucune information de trajet disponible
+          </p>
         )}
       </div>
 

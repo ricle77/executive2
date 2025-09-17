@@ -1,9 +1,9 @@
 "use server";
 
-import { loginSchema } from "@/lib/validation-schemas/login";
-import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { loginSchema } from "@/lib/validation-schemas/login";
+import { createClient } from "@/utils/supabase/server";
 
 function validateForm(formData: FormData) {
   const { data, error } = loginSchema.safeParse({
@@ -15,12 +15,12 @@ function validateForm(formData: FormData) {
   else return { ...data };
 }
 
-export async function loginAction(prevState: any, formData: FormData) {
+export async function loginAction(_prevState: any, formData: FormData) {
   const validation = validateForm(formData);
 
   if (typeof validation === "string") return validation;
 
-  const supabase = await createClient();
+  const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: validation.username,
     password: validation.password,

@@ -26,27 +26,29 @@ export default function TripDirectionSelector({ value, name, onChange }: TripDir
   return (
     <Field className="form-field">
       <Label className="form-label">Sens du trajet</Label>
-      <RadioGroup value={value} name={name} onChange={onChange} className="flex flex-col gap-4">
-        {directions.map((direction) => (
-          <Radio
-            key={direction.id}
-            value={direction.id}
-            className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
-          >
-            {/* Radio button circle */}
-            <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
-              <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
-            </div>
+      {value ? (
+        <RadioGroup value={value} name={name} onChange={onChange} className="flex flex-col gap-4">
+          {directions.map((direction) => (
+            <Radio
+              key={direction.id}
+              value={direction.id}
+              className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+            >
+              {/* Radio button circle */}
+              <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
+                <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+              </div>
 
-            {/* Direction content */}
-            <div className="flex items-center gap-4 flex-1">
-              <span className="text-3xl font-medium text-zinc-900">{direction.from}</span>
-              <ArrowRightIcon className="w-8 text-yellow-300" />
-              <span className="text-3xl font-medium text-zinc-900">{direction.to}</span>
-            </div>
-          </Radio>
-        ))}
-      </RadioGroup>
+              {/* Direction content */}
+              <div className="flex items-center gap-4 flex-1">
+                <span className="text-3xl font-medium text-zinc-900">{direction.from}</span>
+                <ArrowRightIcon className="w-8 text-yellow-300" />
+                <span className="text-3xl font-medium text-zinc-900">{direction.to}</span>
+              </div>
+            </Radio>
+          ))}
+        </RadioGroup>
+      ) : null}
     </Field>
   );
 }

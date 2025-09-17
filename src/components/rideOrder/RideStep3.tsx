@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
 import { Field, Label, Textarea } from "@headlessui/react";
 import { FaceSmileIcon, UsersIcon } from "@heroicons/react/24/solid";
+import { useCallback, useMemo, useState } from "react";
 import Counter from "@/components/Counter";
 
 interface RideStep3Props {
@@ -13,7 +13,9 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
 
   const maxSeat = useMemo(() => {
     if (typeof window !== "undefined") {
-      const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
+      const passengersInput = document.getElementById(
+        "passengersId",
+      ) as HTMLInputElement;
 
       if (!passengersInput || !passengersInput.value) return 1;
 
@@ -22,23 +24,37 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
     return 1;
   }, []);
 
-  const maxChildSeats = useMemo(() => Math.max(0, maxSeat - boosterSeatsCount), [maxSeat, boosterSeatsCount]);
-  const maxBoosterSeats = useMemo(() => Math.max(0, maxSeat - childSeatsCount), [maxSeat, childSeatsCount]);
+  const maxChildSeats = useMemo(
+    () => Math.max(0, maxSeat - boosterSeatsCount),
+    [maxSeat, boosterSeatsCount],
+  );
+  const maxBoosterSeats = useMemo(
+    () => Math.max(0, maxSeat - childSeatsCount),
+    [maxSeat, childSeatsCount],
+  );
 
   const incrementChildSeats = useCallback(() => {
-    setChildSeatsCount((prevCount) => (prevCount < maxChildSeats ? prevCount + 1 : prevCount));
+    setChildSeatsCount((prevCount) =>
+      prevCount < maxChildSeats ? prevCount + 1 : prevCount,
+    );
   }, [maxChildSeats]);
 
   const decrementChildSeats = useCallback(() => {
-    setChildSeatsCount((prevCount) => (prevCount > 0 ? prevCount - 1 : prevCount));
+    setChildSeatsCount((prevCount) =>
+      prevCount > 0 ? prevCount - 1 : prevCount,
+    );
   }, []);
 
   const incrementBoosterSeats = useCallback(() => {
-    setBoosterSeatsCount((prevCount) => (prevCount < maxBoosterSeats ? prevCount + 1 : prevCount));
+    setBoosterSeatsCount((prevCount) =>
+      prevCount < maxBoosterSeats ? prevCount + 1 : prevCount,
+    );
   }, [maxBoosterSeats]);
 
   const decrementBoosterSeats = useCallback(() => {
-    setBoosterSeatsCount((prevCount) => (prevCount > 0 ? prevCount - 1 : prevCount));
+    setBoosterSeatsCount((prevCount) =>
+      prevCount > 0 ? prevCount - 1 : prevCount,
+    );
   }, []);
 
   return (
@@ -56,7 +72,9 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
             text="Nombre de siège(s)"
             name="child_seats"
           />
-          <span className="text-2xl font-medium text-zinc-500">Pour les enfants de 0 - 15 kg (environ 0 - 3 ans)</span>
+          <span className="text-2xl font-medium text-zinc-500">
+            Pour les enfants de 0 - 15 kg (environ 0 - 3 ans)
+          </span>
         </div>
 
         <div className="flex flex-col gap-4">

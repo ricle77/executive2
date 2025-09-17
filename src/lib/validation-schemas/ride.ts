@@ -6,7 +6,10 @@ export const rideSchema = z.object({
   destination: z.string().trim(),
   date_time: z.coerce.date(),
   date_time_return: z.coerce.date().nullable(),
-  passengers: z.coerce.number().min(1, "1 passager minimum est requis").default(1),
+  passengers: z.coerce
+    .number()
+    .min(1, "1 passager minimum est requis")
+    .default(1),
   luggages: z.coerce.number().min(0).default(0),
 
   // Step 2 - Vehicle info
@@ -26,7 +29,11 @@ export const rideSchema = z.object({
 
   // Step 5 - Payment info
   card_name: z.string().trim().min(1, "Le nom du titulaire est requis"),
-  card_number: z.string().trim().min(16, "Numéro de carte invalide").max(16, "Numéro de carte invalide"),
+  card_number: z
+    .string()
+    .trim()
+    .min(16, "Numéro de carte invalide")
+    .max(16, "Numéro de carte invalide"),
   card_expiration: z.coerce.date(),
   card_cvc: z.string().trim().min(3, "CVC invalide"),
 });

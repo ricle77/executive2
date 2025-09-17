@@ -1,10 +1,10 @@
 "use server";
 
-import { rideSchema } from "@/lib/validation-schemas/ride";
 import { redirect } from "next/navigation";
+import { rideSchema } from "@/lib/validation-schemas/ride";
 
 function validateForm(formData: FormData) {
-  const { data, error } = rideSchema.safeParse({
+  const { error } = rideSchema.safeParse({
     // Step 1 - Ride info
     depart: formData.get("depart"),
     destination: formData.get("destination"),
@@ -39,7 +39,7 @@ function validateForm(formData: FormData) {
   else return { success: true, message: null };
 }
 
-export async function rideOrderAction(prevState: any, formData: FormData) {
+export async function rideOrderAction(_prevState: any, formData: FormData) {
   console.log("=== DONNÉES REÇUES AU SERVEUR ===");
 
   for (const [key, value] of formData.entries()) {
@@ -52,8 +52,5 @@ export async function rideOrderAction(prevState: any, formData: FormData) {
   if (validated) redirect("/confirmation");
 
   // Retourner un message de succès pour l'instant
-  return {
-    success: true,
-    message: "Données reçues avec succès !",
-  };
+  return { success: true, message: "Données reçues avec succès !" };
 }

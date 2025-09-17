@@ -1,7 +1,10 @@
-import { CreditCardIcon, DevicePhoneMobileIcon } from "@heroicons/react/24/solid";
+import {
+  CreditCardIcon,
+  DevicePhoneMobileIcon,
+} from "@heroicons/react/24/solid";
+import CardPayment from "@/components/CardPayment";
 import Modal from "@/components/Modal";
 import SelectCard from "@/components/SelectCard";
-import CardPayment from "@/components/CardPayment";
 
 interface RideStep6Props {
   currentStep: number;
@@ -19,7 +22,9 @@ export default function RideStep6({ currentStep, formId }: RideStep6Props) {
                 <CreditCardIcon className="w-24 text-zinc-900" />
               </div>
               <div>
-                <h2 className="text-4xl font-bold text-zinc-900">Carte bancaire</h2>
+                <h2 className="text-4xl font-bold text-zinc-900">
+                  Carte bancaire
+                </h2>
               </div>
             </SelectCard>
           }
@@ -34,7 +39,9 @@ export default function RideStep6({ currentStep, formId }: RideStep6Props) {
             <DevicePhoneMobileIcon className="w-24 text-zinc-900" />
           </div>
           <div>
-            <h2 className="text-4xl font-bold text-zinc-900">Paiement mobile</h2>
+            <h2 className="text-4xl font-bold text-zinc-900">
+              Paiement mobile
+            </h2>
           </div>
         </SelectCard>
       </div>
