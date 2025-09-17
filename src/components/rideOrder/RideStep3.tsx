@@ -17,10 +17,10 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
 
       if (!passengersInput || !passengersInput.value) return 1;
 
-      return parseInt(passengersInput.value);
+      return parseInt(passengersInput.value, 10);
     }
     return 1;
-  }, [currentStep]);
+  }, []);
 
   const maxChildSeats = useMemo(() => Math.max(0, maxSeat - boosterSeatsCount), [maxSeat, boosterSeatsCount]);
   const maxBoosterSeats = useMemo(() => Math.max(0, maxSeat - childSeatsCount), [maxSeat, childSeatsCount]);
