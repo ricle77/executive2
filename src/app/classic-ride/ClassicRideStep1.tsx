@@ -1,0 +1,408 @@
+import {
+  Field,
+  Input,
+  Label,
+  Radio,
+  RadioGroup,
+  Tab,
+  TabGroup,
+  TabList,
+  TabPanel,
+  TabPanels,
+} from "@headlessui/react";
+import {
+  BriefcaseIcon,
+  CalendarDaysIcon,
+  MapPinIcon,
+  UsersIcon,
+} from "@heroicons/react/24/solid";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Counter from "@/components/Counter";
+import LocationCombobox from "@/components/LocationCombobox";
+import { allPlaces } from "@/lib/definitions";
+
+interface ClassicRideStep1Props {
+  currentStep: number;
+  onValidation?: (isValid: boolean) => void;
+}
+
+const DEFAULT_DEPARTURE = "Borne 1";
+
+export default function ClassicRideStep1({
+  currentStep,
+  onValidation,
+}: ClassicRideStep1Props) {
+  // Selected tab state
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
+  // Depart mode state
+  const [departMode, setDepartMode] = useState<"terminal" | "custom">(
+    "terminal",
+  );
+
+  // Comboboxes states
+  const [selectedDepart, setSelectedDepart] = useState<string | null>(
+    DEFAULT_DEPARTURE,
+  );
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(
+    null,
+  );
+
+  // Dates refs
+  const dateTimeRef = useRef<HTMLInputElement>(null);
+  const dateTimeReturnRef = useRef<HTMLInputElement>(null);
+
+  // Passengers & luggages buttons states
+  const [passengersCount, setPassengersCount] = useState<number>(1);
+  const [luggagesCount, setLuggagesCount] = useState<number>(0);
+
+  // Get today's date in YYYY-MM-DD format
+  const getTodayDate = useCallback(() => {
+    const today = new Date();
+    return today.toISOString().split("T")[0];
+  }, []);
+
+  // Passengers & luggages count functions
+  const incrementPassengers = useCallback(() => {
+    setPassengersCount((prevPassengersCount) =>
+      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount,
+    );
+  }, []);
+
+  const decrementPassengers = useCallback(() => {
+    setPassengersCount((prevPassengersCount) =>
+      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount,
+    );
+  }, []);
+
+  const incrementLuggages = useCallback(() => {
+    setLuggagesCount(
+      (prevLuggagesCount) =>
+        prevLuggagesCount <= passengersCount
+          ? prevLuggagesCount + 1
+          : prevLuggagesCount, // ⚠️ À voir pour les bagages bonus
+    );
+  }, [passengersCount]);
+
+  const decrementLuggages = useCallback(() => {
+    setLuggagesCount((prevLuggagesCount) =>
+      prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount,
+    );
+  }, []);
+
+  // Effect to ensure luggages count is not greater than passengers count
+  // Also, set today's date as default if no date is selected
+  useEffect(() => {
+    if (passengersCount < luggagesCount) setLuggagesCount(passengersCount);
+
+    if (dateTimeRef.current && !dateTimeRef.current.value) {
+      dateTimeRef.current.value = getTodayDate();
+    }
+  }, [passengersCount, luggagesCount, getTodayDate]);
+
+  // Validation of the step
+  const validateStep = useCallback(() => {
+    const dateValue = dateTimeRef.current?.value || "";
+    const hasDate = dateValue.trim() !== "";
+    const hasValidRoute =
+      selectedDepart !== null && selectedDestination !== null;
+
+    if (selectedIndex === 0) {
+      const isValid = hasValidRoute && hasDate;
+      if (onValidation) onValidation(isValid);
+    } else {
+      const dateReturnValue = dateTimeReturnRef.current?.value || "";
+      const hasReturnDate = dateReturnValue.trim() !== "";
+      const hasValidDates =
+        hasDate &&
+        hasReturnDate &&
+        new Date(dateReturnValue) > new Date(dateValue);
+      const isValid = hasValidRoute && hasValidDates;
+      if (onValidation) onValidation(isValid);
+    }
+  }, [selectedIndex, selectedDepart, selectedDestination, onValidation]);
+
+  useEffect(() => {
+    validateStep();
+  }, [validateStep]);
+
+  return (
+    <div className={currentStep === 1 ? "" : "hidden"}>
+      {/* Tabs navigation */}
+      <TabGroup
+        selectedIndex={selectedIndex}
+        onChange={setSelectedIndex}
+        className="flex flex-col px-16 pt-16 gap-16"
+      >
+        <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
+          <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
+            Aller simple
+          </Tab>
+          <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
+            Aller-retour
+          </Tab>
+        </TabList>
+
+        {/* Tabs content with Form */}
+        <TabPanels>
+          {/* One-way ride panel */}
+          <TabPanel className="flex flex-col gap-12">
+            {/* Depart selection */}
+            <Field className="form-field">
+              <Label className="form-label">Départ</Label>
+              <RadioGroup
+                value={departMode}
+                onChange={setDepartMode}
+                className="flex flex-col gap-4"
+              >
+                {/* Terminal option */}
+                <Radio
+                  value="terminal"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                  onClick={() => setSelectedDepart(DEFAULT_DEPARTURE)}
+                >
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
+                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  </div>
+                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <div className="flex-1">
+                    <span className="text-3xl font-medium text-zinc-900">
+                      Départ de cette borne
+                    </span>
+                    <p className="text-2xl text-zinc-500">
+                      {DEFAULT_DEPARTURE}
+                    </p>
+                  </div>
+                </Radio>
+
+                {/* Custom option */}
+                <Radio
+                  value="custom"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                >
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
+                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  </div>
+                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <span className="flex-1 text-3xl font-medium text-zinc-900">
+                    Autre lieu de départ
+                  </span>
+                </Radio>
+              </RadioGroup>
+
+              {/* Custom location input */}
+              {departMode === "custom" && (
+                <div className="mt-4">
+                  <LocationCombobox
+                    label=""
+                    places={allPlaces}
+                    value={departMode === "custom" ? selectedDepart : null}
+                    name="custom_depart"
+                    placeholder="Saisissez un lieu de départ..."
+                    onChange={setSelectedDepart}
+                  />
+                </div>
+              )}
+            </Field>
+
+            {/* Destination field */}
+            <LocationCombobox
+              label="Destination"
+              places={allPlaces}
+              value={selectedDestination}
+              name="destination"
+              placeholder="Saisissez une destination..."
+              onChange={setSelectedDestination}
+            />
+
+            {/* Date time field */}
+            <Field className="form-field">
+              <Label className="form-label">Date de départ</Label>
+              <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
+                <CalendarDaysIcon className="w-12 text-yellow-300" />
+
+                <Input
+                  type="date"
+                  name="date_time"
+                  ref={dateTimeRef}
+                  defaultValue={getTodayDate()}
+                  min={getTodayDate()}
+                  onChange={validateStep}
+                  className="flex-1 text-3xl outline-none"
+                />
+              </div>
+            </Field>
+
+            {/* Passengers field */}
+            <Counter
+              value={passengersCount}
+              onIncrement={incrementPassengers}
+              onDecrement={decrementPassengers}
+              min={1}
+              max={8}
+              icon={<UsersIcon className="w-12 text-yellow-300" />}
+              label="Passager(s)"
+              text="Nombre de passager(s)"
+              name="passengers"
+              id="passengersId"
+            />
+
+            {/* Luggages field */}
+            <Counter
+              value={luggagesCount}
+              onIncrement={incrementLuggages}
+              onDecrement={decrementLuggages}
+              min={0}
+              max={passengersCount}
+              icon={<BriefcaseIcon className="w-12 text-yellow-300" />}
+              label="Bagage(s)"
+              text="Nombre de bagage(s)"
+              name="luggages"
+              id="luggagesId"
+            />
+          </TabPanel>
+
+          {/* Ride with return panel */}
+          <TabPanel className="flex flex-col gap-12">
+            {/* Depart selection */}
+            <Field className="form-field">
+              <Label className="form-label">Départ</Label>
+              <RadioGroup
+                value={departMode}
+                onChange={setDepartMode}
+                className="flex flex-col gap-4"
+              >
+                {/* Terminal option */}
+                <Radio
+                  value="terminal"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                  onClick={() => setSelectedDepart(DEFAULT_DEPARTURE)}
+                >
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
+                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  </div>
+                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <div className="flex-1">
+                    <span className="text-3xl font-medium text-zinc-900">
+                      Départ de cette borne
+                    </span>
+                    <p className="text-2xl text-zinc-500">
+                      {DEFAULT_DEPARTURE}
+                    </p>
+                  </div>
+                </Radio>
+
+                {/* Custom option */}
+                <Radio
+                  value="custom"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                >
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
+                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  </div>
+                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <span className="flex-1 text-3xl font-medium text-zinc-900">
+                    Autre lieu de départ
+                  </span>
+                </Radio>
+              </RadioGroup>
+
+              {/* Custom location input */}
+              {departMode === "custom" && (
+                <div className="mt-4">
+                  <LocationCombobox
+                    label=""
+                    places={allPlaces}
+                    value={departMode === "custom" ? selectedDepart : null}
+                    name="custom_depart"
+                    placeholder="Saisissez un lieu de départ..."
+                    onChange={setSelectedDepart}
+                  />
+                </div>
+              )}
+            </Field>
+
+            {/* Destination field */}
+            <LocationCombobox
+              label="Destination"
+              places={allPlaces}
+              value={selectedDestination}
+              name="destination"
+              placeholder="Saisissez une destination..."
+              onChange={setSelectedDestination}
+            />
+
+            {/* Date time field */}
+            <Field className="form-field">
+              <Label className="form-label">Date de départ</Label>
+              <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
+                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <Input
+                  type="date"
+                  name="date_time"
+                  ref={dateTimeRef}
+                  defaultValue={getTodayDate()}
+                  min={getTodayDate()}
+                  onChange={validateStep}
+                  className="flex-1 text-3xl outline-none"
+                />
+              </div>
+            </Field>
+
+            {/* Date time return field */}
+            <Field className="form-field">
+              <Label className="form-label">Date de retour</Label>
+              <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
+                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <Input
+                  type="date"
+                  name="date_time_return"
+                  ref={dateTimeReturnRef}
+                  onChange={validateStep}
+                  min={dateTimeRef.current?.value || getTodayDate()}
+                  className="flex-1 text-3xl outline-none"
+                />
+              </div>
+            </Field>
+
+            {/* Passengers field */}
+            <Counter
+              value={passengersCount}
+              onIncrement={incrementPassengers}
+              onDecrement={decrementPassengers}
+              min={1}
+              max={8}
+              icon={<UsersIcon className="w-12 text-yellow-300" />}
+              label="Passager(s)"
+              text="Nombre de passager(s)"
+              name="passengers"
+              id="passengersId"
+            />
+
+            {/* Luggages field */}
+            <Counter
+              value={luggagesCount}
+              onIncrement={incrementLuggages}
+              onDecrement={decrementLuggages}
+              min={0}
+              max={passengersCount}
+              icon={<BriefcaseIcon className="w-12 text-yellow-300" />}
+              label="Bagage(s)"
+              text="Nombre de bagage(s)"
+              name="luggages"
+              id="luggagesId"
+            />
+          </TabPanel>
+        </TabPanels>
+
+        {/* Hidden inputs for depart & destination */}
+        <input type="hidden" name="depart" value={selectedDepart || ""} />
+        <input
+          type="hidden"
+          name="destination"
+          value={selectedDestination || ""}
+        />
+      </TabGroup>
+    </div>
+  );
+}
