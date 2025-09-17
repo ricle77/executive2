@@ -98,9 +98,11 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
 
           <div className="flex flex-col items-center p-8 gap-8 border border-zinc-500 rounded-xl">
             {vehicleLayout.rows.map((row, rowIndex) => (
-              <div key={rowIndex} className="flex gap-4">
+              // biome-ignore lint/suspicious/noArrayIndexKey: no issue with index in static lists
+              <div key={`row-${rowIndex}`} className="flex gap-4">
                 {row.map((seat, seatIndex) => (
-                  <div key={seatIndex}>{renderSeat(seat)}</div>
+                  // biome-ignore lint/suspicious/noArrayIndexKey: no issue with index in static lists
+                  <div key={`seat-${seatIndex}`}>{renderSeat(seat)}</div>
                 ))}
               </div>
             ))}
