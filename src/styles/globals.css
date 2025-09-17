@@ -16,17 +16,17 @@ body {
 }
 
 .form-field {
-  @apply flex flex-col gap-4 w-full
+  @apply flex flex-col gap-4 w-full;
 }
 
 .form-label {
-  @apply text-3xl font-semibold text-zinc-700
+  @apply text-3xl font-semibold text-zinc-700;
 }
 
 .form-input {
-  @apply w-full px-8 py-6 text-3xl border border-zinc-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500
+  @apply w-full px-8 py-6 text-3xl border border-zinc-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500;
 }
 
 .form-textarea {
-  @apply w-full px-10 py-8 text-3xl text-zinc-900 bg-zinc-50 rounded-3xl focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500
+  @apply w-full px-10 py-8 text-3xl text-zinc-900 bg-zinc-50 rounded-3xl focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500;
 }
