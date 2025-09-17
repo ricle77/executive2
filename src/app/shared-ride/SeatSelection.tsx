@@ -71,7 +71,7 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
   // Render seat based on its type
   const renderSeat = (seat: any) => {
     if (seat.type === "driver") {
-      return <img src="/icons/driver-wheel.svg" className="size-20" alt="Chauffeur" />;
+      return <Image src="/icons/driver-wheel.svg" className="size-20" alt="Chauffeur" />;
     }
 
     if (seat.type === "seat") {
@@ -112,19 +112,19 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
         {/* Icons legend */}
         <div className="w-full grid grid-cols-2 gap-4 bg-zinc-50 rounded-b-2xl border border-zinc-300">
           <div className="flex items-center gap-4 mx-auto py-8">
-            <img src="/icons/driver-wheel.svg" className="size-12" alt="Chauffeur" />
+            <Image src="/icons/driver-wheel.svg" className="size-12" alt="Chauffeur" />
             <span className="text-3xl font-medium text-zinc-700">Chauffeur</span>
           </div>
           <div className="flex items-center gap-4 mx-auto py-8">
-            <img src="/icons/seat-selected.svg" className="size-12" alt="Siège sélectionné" />
+            <Image src="/icons/seat-selected.svg" className="size-12" alt="Siège sélectionné" />
             <span className="text-3xl font-medium text-zinc-700">Sélectionné</span>
           </div>
           <div className="flex items-center gap-4 mx-auto pb-8">
-            <img src="/icons/seat-default.svg" className="size-12" alt="Siège disponible" />
+            <Image src="/icons/seat-default.svg" className="size-12" alt="Siège disponible" />
             <span className="text-3xl font-medium text-zinc-700">Disponible</span>
           </div>
           <div className="flex items-center gap-4 mx-auto pb-8">
-            <img src="/icons/seat-disabled.svg" className="size-12" alt="Siège indisponible" />
+            <Image src="/icons/seat-disabled.svg" className="size-12" alt="Siège indisponible" />
             <span className="text-3xl font-medium text-zinc-700">Indisponible</span>
           </div>
         </div>

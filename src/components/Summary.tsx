@@ -8,6 +8,7 @@ import {
   MapPinIcon,
   UsersIcon,
 } from "@heroicons/react/24/solid";
+import Image from "next/image";
 import { useCallback } from "react";
 
 interface SummaryProps {
@@ -78,7 +79,7 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
           <div>
             <div className="flex items-center justify-between text-start px-10 py-8 rounded-2xl border border-zinc-300">
               {/* Vehicle icon */}
-              <img src={selectedVehicle.icon} className="w-40" alt={selectedVehicle.name} />
+              <Image src={selectedVehicle.icon} className="w-40" alt={selectedVehicle.name} />
 
               {/* Vehicle info */}
               <div className="flex flex-col">
