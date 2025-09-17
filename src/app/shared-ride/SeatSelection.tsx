@@ -101,7 +101,8 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
       return (
         <Image
           src="/icons/driver-wheel.svg"
-          className="size-20"
+          width={80}
+          height={80}
           alt="Chauffeur"
         />
       );
@@ -149,7 +150,8 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
           <div className="flex items-center gap-4 mx-auto py-8">
             <Image
               src="/icons/driver-wheel.svg"
-              className="size-12"
+              height={48}
+              width={48}
               alt="Chauffeur"
             />
             <span className="text-3xl font-medium text-zinc-700">
@@ -159,7 +161,8 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
           <div className="flex items-center gap-4 mx-auto py-8">
             <Image
               src="/icons/seat-selected.svg"
-              className="size-12"
+              height={48}
+              width={48}
               alt="Siège sélectionné"
             />
             <span className="text-3xl font-medium text-zinc-700">
@@ -169,7 +172,8 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
           <div className="flex items-center gap-4 mx-auto pb-8">
             <Image
               src="/icons/seat-default.svg"
-              className="size-12"
+              height={48}
+              width={48}
               alt="Siège disponible"
             />
             <span className="text-3xl font-medium text-zinc-700">
@@ -179,7 +183,8 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
           <div className="flex items-center gap-4 mx-auto pb-8">
             <Image
               src="/icons/seat-disabled.svg"
-              className="size-12"
+              height={48}
+              width={48}
               alt="Siège indisponible"
             />
             <span className="text-3xl font-medium text-zinc-700">

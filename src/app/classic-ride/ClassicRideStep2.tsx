@@ -89,7 +89,9 @@ export default function ClassicRideStep2({
                     {/* Vehicle icon */}
                     <Image
                       src={vehicle.icon}
-                      className="w-40 object-contain"
+                      height={160}
+                      width={160}
+                      className="object-contain"
                       alt={vehicle.name}
                     />
 

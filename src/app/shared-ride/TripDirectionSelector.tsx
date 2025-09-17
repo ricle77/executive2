@@ -22,12 +22,21 @@ const directions = [
   },
 ];
 
-export default function TripDirectionSelector({ value, name, onChange }: TripDirectionSelectorProps) {
+export default function TripDirectionSelector({
+  value,
+  name,
+  onChange,
+}: TripDirectionSelectorProps) {
   return (
     <Field className="form-field">
       <Label className="form-label">Sens du trajet</Label>
       {value ? (
-        <RadioGroup value={value} name={name} onChange={onChange} className="flex flex-col gap-4">
+        <RadioGroup
+          value={value}
+          name={name}
+          onChange={onChange}
+          className="flex flex-col gap-4"
+        >
           {directions.map((direction) => (
             <Radio
               key={direction.id}
@@ -41,9 +50,13 @@ export default function TripDirectionSelector({ value, name, onChange }: TripDir
 
               {/* Direction content */}
               <div className="flex items-center gap-4 flex-1">
-                <span className="text-3xl font-medium text-zinc-900">{direction.from}</span>
+                <span className="text-3xl font-medium text-zinc-900">
+                  {direction.from}
+                </span>
                 <ArrowRightIcon className="w-8 text-yellow-300" />
-                <span className="text-3xl font-medium text-zinc-900">{direction.to}</span>
+                <span className="text-3xl font-medium text-zinc-900">
+                  {direction.to}
+                </span>
               </div>
             </Radio>
           ))}
