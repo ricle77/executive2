@@ -17,8 +17,8 @@ export default function SharedRideStep2({ currentStep, onValidation }: SharedRid
 
     if (!passengersInput || !passengersInput.value) return 1;
 
-    return parseInt(passengersInput.value);
-  }, [currentStep]);
+    return parseInt(passengersInput.value, 10);
+  }, []);
 
   // Validation of the step
   const validateStep = useCallback(() => {
@@ -27,7 +27,7 @@ export default function SharedRideStep2({ currentStep, onValidation }: SharedRid
     let isValid = hasSeats;
 
     if (isValid && passengersCount) {
-      const selectedSeatsCount = countSelectedSeats(parseInt(selectedSeats));
+      const selectedSeatsCount = countSelectedSeats(parseInt(selectedSeats, 10));
       isValid = selectedSeatsCount === passengersCount;
     }
 
