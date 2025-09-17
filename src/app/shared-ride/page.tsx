@@ -39,7 +39,7 @@ export default function SharedRidePage() {
   const [step4Valid, setStep4Valid] = useState<boolean>(false);
 
   // Form action state
-  const [message, formAction, pending] = useActionState(rideOrderAction, null);
+  const [_message, formAction, _pending] = useActionState(rideOrderAction, null);
 
   // Form navigation functions
   const handleNextClick = useCallback(() => {
@@ -58,7 +58,7 @@ export default function SharedRidePage() {
   }, [currentStep, router]);
 
   // Summary functions
-  const handleSummary = useCallback(() => {
+  const _handleSummary = useCallback(() => {
     setCurrentStep(6);
   }, []);
 
@@ -76,7 +76,7 @@ export default function SharedRidePage() {
         <div className="flex flex-col gap-8">
           {/* Step */}
           <div className="flex items-center gap-4 text-white">
-            <button onClick={handleBackClick}>
+            <button type="button" onClick={handleBackClick}>
               <ArrowLeftIcon className="w-12 text-yellow-300" />
             </button>
 
