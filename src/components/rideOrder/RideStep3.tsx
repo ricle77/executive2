@@ -68,7 +68,7 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
             min={0}
             max={maxChildSeats}
             icon={<FaceSmileIcon className="w-12 text-yellow-300" />}
-            label="Siège(s) enfant"
+            label="Siège(s) cozy"
             text="Nombre de siège(s)"
             name="child_seats"
           />
@@ -85,23 +85,14 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
             min={0}
             max={maxBoosterSeats}
             icon={<UsersIcon className="w-12 text-yellow-300" />}
-            label="Siège(s) de rappel"
-            text="Nombre de siège(s)"
+            label="Réhausseur(s)"
+            text="Nombre de réhausseur(s)"
             name="booster_seats"
           />
           <span className="text-2xl font-medium text-zinc-500">
             Pour les enfants de 15 - 36 kg (environ 5 - 10 ans)
           </span>
         </div>
-
-        <Field className="form-field">
-          <Label className="form-label">Instructions</Label>
-          <Textarea
-            name="instructions"
-            placeholder="Laissez un message à votre chauffeur si besoin."
-            className="form-textarea h-48"
-          ></Textarea>
-        </Field>
       </div>
     </div>
   );
