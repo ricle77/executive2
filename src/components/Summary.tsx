@@ -99,7 +99,8 @@ export default function Summary({
               {/* Vehicle icon */}
               <Image
                 src={selectedVehicle.icon}
-                className="w-40"
+                width={160}
+                height={160}
                 alt={selectedVehicle.name}
               />
 
