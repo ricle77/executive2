@@ -17,7 +17,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
 
   // Comboboxes states
   const [selectedHotel, setSelectedHotel] = useState<string | null>(null);
-  const [selectedDirection, setSelectedDirection] = useState<string | null>(null);
+  const [selectedDirection, setSelectedDirection] = useState<string | null>("hotel-to-station");
 
   // Dates refs
   const dateTimeRef = useRef<HTMLInputElement>(null);
