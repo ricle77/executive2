@@ -152,12 +152,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
               onChange={setSelectedDestination}
             />
 
-            {selectedDestination === "Aéroport CDG" && (
+            {selectedDestination === "Aéroport CDG - Terminal 2F" && (
               <div className="flex items-center px-8 py-6 gap-8 bg-zinc-50 rounded-2xl border border-zinc-300">
                 <InformationCircleIcon className="size-12 text-yellow-300" />
                 <div className="flex flex-col gap-1">
                   <p className="text-2xl font-semibold text-zinc-500">Dépose au Terminal 2F uniquement.</p>
-                  <p className="text-2xl text-zinc-500">Autrement, un supplément de 10€ sera ajouté.</p>
+                  <p className="text-2xl text-zinc-500">Pour une dépose à un autre Terminal, un supplément de 10€ sera ajouté.</p>
                   <p className="text-2xl text-zinc-500">Merci de le signaler au chauffeur</p>
                 </div>
               </div>
