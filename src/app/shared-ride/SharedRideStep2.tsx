@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { countSelectedSeats } from "../../backup/seatSelection/bitflags";
+import { useMemo, useState } from "react";
 import SeatDisplay from "./SeatDisplay";
 
 interface SharedRideStep2Props {
