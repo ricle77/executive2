@@ -1,9 +1,9 @@
 import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
-import { BriefcaseIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
+import { BriefcaseIcon, CalendarDaysIcon, InformationCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
-import { hotels } from "@/lib/definitions";
+import { allPlaces, hotels, hotelsStations } from "@/lib/definitions";
 import TripDirectionSelector from "./TripDirectionSelector";
 
 interface SharedRideStep1Props {
@@ -16,7 +16,8 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
   // Comboboxes states
-  const [selectedHotel, setSelectedHotel] = useState<string | null>(null);
+  const [selectedDepart, setSelectedDepart] = useState<string | null>(null);
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
   const [selectedDirection, setSelectedDirection] = useState<string | null>("hotel-to-station");
 
   // Dates refs
@@ -30,27 +31,27 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   // Route info based on selected options
   const getRouteInfo = useCallback(() => {
     if (selectedIndex === 0) {
-      // One-way ride : hotels → CDG airport
+      // One-way ride
       return {
-        depart: selectedHotel,
-        destination: "Aéroport CDG",
+        depart: selectedDepart,
+        destination: selectedDestination,
       };
     } else {
       // Ride with return
       if (selectedDirection === "hotel-to-station") {
         return {
-          depart: selectedHotel,
+          depart: selectedDepart,
           destination: "Gare de Chantilly",
         };
       } else if (selectedDirection === "station-to-hotel") {
         return {
           depart: "Gare de Chantilly",
-          destination: selectedHotel,
+          destination: selectedDepart,
         };
       }
     }
     return { depart: null, destination: null };
-  }, [selectedIndex, selectedHotel, selectedDirection]);
+  }, [selectedIndex, selectedDepart, selectedDestination, selectedDirection]);
 
   // Get today's date in YYYY-MM-DD format
   const getTodayDate = useCallback(() => {
@@ -134,21 +135,33 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
             {/* Depart field */}
             <LocationCombobox
               label="Départ"
-              places={hotels}
-              value={selectedHotel}
-              name="hotel"
-              placeholder="Rechercher un hôtel..."
-              onChange={setSelectedHotel}
+              places={hotelsStations}
+              value={selectedDepart}
+              name="depart"
+              placeholder="Rechercher un point de départ..."
+              onChange={setSelectedDepart}
             />
 
             {/* Destination field */}
-            <Field className="form-field">
-              <Label className="form-label">Destination</Label>
-              <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl bg-zinc-50">
-                <MapPinIcon className="w-12 text-yellow-300" />
-                <span className="flex-1 text-3xl text-zinc-700">Aéroport CDG</span>
+            <LocationCombobox
+              label="Destination"
+              places={allPlaces}
+              value={selectedDestination}
+              name="destination"
+              placeholder="Rechercher une destination..."
+              onChange={setSelectedDestination}
+            />
+
+            {selectedDestination === "Aéroport CDG" && (
+              <div className="flex items-center px-8 py-6 gap-8 bg-zinc-50 rounded-2xl border border-zinc-300">
+                <InformationCircleIcon className="size-12 text-yellow-300" />
+                <div className="flex flex-col gap-1">
+                  <p className="text-2xl font-semibold text-zinc-500">Dépose au Terminal 2F uniquement.</p>
+                  <p className="text-2xl text-zinc-500">Autrement, un supplément de 10€ sera ajouté.</p>
+                  <p className="text-2xl text-zinc-500">Merci de le signaler au chauffeur</p>
+                </div>
               </div>
-            </Field>
+            )}
 
             {/* Date time field */}
             <Field className="form-field">
@@ -206,10 +219,10 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
             <LocationCombobox
               label="Sélectionnez votre hôtel"
               places={hotels}
-              value={selectedHotel}
+              value={selectedDepart}
               name="hotel"
               placeholder="Rechercher un hôtel..."
-              onChange={setSelectedHotel}
+              onChange={setSelectedDepart}
             />
 
             {/* Date time field */}
