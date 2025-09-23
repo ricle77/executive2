@@ -1,5 +1,19 @@
-import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
-import { BriefcaseIcon, CalendarDaysIcon, InformationCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
+import {
+  Field,
+  Input,
+  Label,
+  Tab,
+  TabGroup,
+  TabList,
+  TabPanel,
+  TabPanels,
+} from "@headlessui/react";
+import {
+  BriefcaseIcon,
+  CalendarDaysIcon,
+  InformationCircleIcon,
+  UsersIcon,
+} from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
@@ -20,8 +34,12 @@ export default function SharedRideStep1({
 
   // Comboboxes states
   const [selectedDepart, setSelectedDepart] = useState<string | null>(null);
-  const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
-  const [selectedDirection, setSelectedDirection] = useState<string | null>("hotel-to-station");
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(
+    null,
+  );
+  const [selectedDirection, setSelectedDirection] = useState<string | null>(
+    "hotel-to-station",
+  );
 
   // Dates refs
   const dateTimeRef = useRef<HTMLInputElement>(null);
@@ -172,9 +190,16 @@ export default function SharedRideStep1({
               <div className="flex items-center px-8 py-6 gap-8 bg-zinc-50 rounded-2xl border border-zinc-300">
                 <InformationCircleIcon className="size-12 text-[#DBAE06]" />
                 <div className="flex flex-col gap-1">
-                  <p className="text-2xl font-semibold text-zinc-500">Dépose au Terminal 2F uniquement.</p>
-                  <p className="text-2xl text-zinc-500">Pour une dépose à un autre Terminal, un supplément de 10€ sera ajouté.</p>
-                  <p className="text-2xl text-zinc-500">Merci de le signaler au chauffeur</p>
+                  <p className="text-2xl font-semibold text-zinc-500">
+                    Dépose au Terminal 2F uniquement.
+                  </p>
+                  <p className="text-2xl text-zinc-500">
+                    Pour une dépose à un autre Terminal, un supplément de 10€
+                    sera ajouté.
+                  </p>
+                  <p className="text-2xl text-zinc-500">
+                    Merci de le signaler au chauffeur
+                  </p>
                 </div>
               </div>
             )}

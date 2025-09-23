@@ -1,7 +1,11 @@
 import { ArrowUpIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { countSelectedSeats, isSeatSelected, toggleSeat } from "../../backup/seatSelection/bitflags";
+import {
+  countSelectedSeats,
+  isSeatSelected,
+  toggleSeat,
+} from "../../backup/seatSelection/bitflags";
 
 interface SeatSelectionProps {
   onSeatsSelect: (seats: string) => void;

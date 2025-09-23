@@ -32,5 +32,5 @@ body {
 }
 
 .text-gold {
-  @apply text-transparent bg-clip-text bg-gradient-to-br from-[#FFD700] to-[#B8860B]
+  @apply text-transparent bg-clip-text bg-gradient-to-br from-[#FFD700] to-[#B8860B];
 }

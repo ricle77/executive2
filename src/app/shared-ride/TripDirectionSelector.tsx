@@ -50,11 +50,15 @@ export default function TripDirectionSelector({
 
               {/* Direction content */}
               <div className="flex-1 grid grid-cols-5 items-center">
-                <span className="col-span-2 text-3xl font-medium text-zinc-900 whitespace-nowrap">{direction.from}</span>
+                <span className="col-span-2 text-3xl font-medium text-zinc-900 whitespace-nowrap">
+                  {direction.from}
+                </span>
                 <div className="flex justify-center">
                   <ArrowRightIcon className="size-12 text-[#DBAE06]" />
                 </div>
-                <span className="col-span-2 text-3xl font-medium text-zinc-900 whitespace-nowrap">{direction.to}</span>
+                <span className="col-span-2 text-3xl font-medium text-zinc-900 whitespace-nowrap">
+                  {direction.to}
+                </span>
               </div>
             </Radio>
           ))}

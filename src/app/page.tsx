@@ -1,4 +1,8 @@
-import { CurrencyEuroIcon, UserGroupIcon, UserIcon } from "@heroicons/react/24/solid";
+import {
+  CurrencyEuroIcon,
+  UserGroupIcon,
+  UserIcon,
+} from "@heroicons/react/24/solid";
 import Link from "next/link";
 
 export default function Home() {
@@ -7,7 +11,9 @@ export default function Home() {
       {/* Titles */}
       <div className="w-full h-1/3 flex flex-col justify-center gap-8 px-16 pt-28 text-white">
         <p className="text-5xl font-bold">Bonjour !</p>
-        <p className="text-3xl font-semibold">Comment souhaitez-vous voyager ?</p>
+        <p className="text-3xl font-semibold">
+          Comment souhaitez-vous voyager ?
+        </p>
       </div>
 
       {/* Cards */}
@@ -23,7 +29,9 @@ export default function Home() {
               <div className="flex items-center gap-6">
                 <h2 className="text-4xl font-bold text-zinc-900">Partagé</h2>
                 <div className="flex items-center px-6 py-3 gap-3 bg-zinc-900 rounded-2xl">
-                  <span className="text-2xl text-white font-extrabold uppercase">Moins cher</span>
+                  <span className="text-2xl text-white font-extrabold uppercase">
+                    Moins cher
+                  </span>
                   <CurrencyEuroIcon className="size-8 text-[#DBAE06]" />
                 </div>
               </div>
