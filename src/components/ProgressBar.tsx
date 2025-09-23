@@ -24,7 +24,7 @@ function generateSteps(currentStep: number, totalSteps: number = 6): Step[] {
 function StepCircle({ step }: { step: Step }) {
   const getCircleStyle = () => {
     if (step.isCurrent) {
-      return "bg-yellow-300";
+      return "bg-[#DBAE06]";
     } else if (step.isCompleted) {
       return "bg-transparent";
     } else {

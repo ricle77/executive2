@@ -67,7 +67,7 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
             onDecrement={decrementChildSeats}
             min={0}
             max={maxChildSeats}
-            icon={<FaceSmileIcon className="w-12 text-yellow-300" />}
+            icon={<FaceSmileIcon className="w-12 text-[#DBAE06]" />}
             label="Siège(s) cozy"
             text="Nombre de siège(s)"
             name="child_seats"
@@ -84,7 +84,7 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
             onDecrement={decrementBoosterSeats}
             min={0}
             max={maxBoosterSeats}
-            icon={<UsersIcon className="w-12 text-yellow-300" />}
+            icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
             label="Réhausseur(s)"
             text="Nombre de réhausseur(s)"
             name="booster_seats"

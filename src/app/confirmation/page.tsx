@@ -9,7 +9,7 @@ export default function ConfirmationPage() {
           <p className="text-3xl font-semibold">
             Gardez votre numéro de réservation de côté :
           </p>
-          <p className="w-fit px-6 py-4 text-3xl font-bold text-zinc-900 bg-yellow-300 rounded-3xl">
+          <p className="w-fit px-6 py-4 text-3xl font-bold text-zinc-900 bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-3xl">
             ABCD-1234
           </p>
         </div>

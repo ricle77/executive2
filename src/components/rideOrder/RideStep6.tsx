@@ -14,7 +14,7 @@ export default function RideStep6({ currentStep, formId }: RideStep6Props) {
         <Modal
           button={
             <div className="w-full flex items-center px-16 py-20 gap-20 bg-zinc-50 rounded-3xl border border-zinc-300 active:bg-zinc-100 active:border-zinc-500">
-              <div className="p-7 bg-yellow-300 rounded-full">
+              <div className="p-7 bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-full">
                 <CreditCardIcon className="w-24 text-zinc-900" />
               </div>
               <div>
@@ -29,7 +29,7 @@ export default function RideStep6({ currentStep, formId }: RideStep6Props) {
         </Modal>
 
         <div className="w-full flex items-center px-16 py-20 gap-20 bg-zinc-50 rounded-3xl border border-zinc-300 active:bg-zinc-100 active:border-zinc-500">
-          <div className="p-7 bg-yellow-300 rounded-full">
+          <div className="p-7 bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-full">
             <DevicePhoneMobileIcon className="w-24 text-zinc-900" />
           </div>
           <div>

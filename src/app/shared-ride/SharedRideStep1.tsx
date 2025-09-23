@@ -170,7 +170,7 @@ export default function SharedRideStep1({
 
             {selectedDestination === "Aéroport CDG - Terminal 2F" && (
               <div className="flex items-center px-8 py-6 gap-8 bg-zinc-50 rounded-2xl border border-zinc-300">
-                <InformationCircleIcon className="size-12 text-yellow-300" />
+                <InformationCircleIcon className="size-12 text-[#DBAE06]" />
                 <div className="flex flex-col gap-1">
                   <p className="text-2xl font-semibold text-zinc-500">Dépose au Terminal 2F uniquement.</p>
                   <p className="text-2xl text-zinc-500">Pour une dépose à un autre Terminal, un supplément de 10€ sera ajouté.</p>
@@ -183,7 +183,7 @@ export default function SharedRideStep1({
             <Field className="form-field">
               <Label className="form-label">Date de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
 
                 <Input
                   type="date"
@@ -204,7 +204,7 @@ export default function SharedRideStep1({
               onDecrement={decrementPassengers}
               min={1}
               max={8}
-              icon={<UsersIcon className="w-12 text-yellow-300" />}
+              icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="passengers"
@@ -218,7 +218,7 @@ export default function SharedRideStep1({
               onDecrement={decrementLuggages}
               min={0}
               max={passengersCount}
-              icon={<BriefcaseIcon className="w-12 text-yellow-300" />}
+              icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"
@@ -249,7 +249,7 @@ export default function SharedRideStep1({
             <Field className="form-field">
               <Label className="form-label">Date de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
                   name="date_time"
@@ -266,7 +266,7 @@ export default function SharedRideStep1({
             <Field className="form-field">
               <Label className="form-label">Date de retour</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
                   name="date_time_return"
@@ -285,7 +285,7 @@ export default function SharedRideStep1({
               onDecrement={decrementPassengers}
               min={1}
               max={8}
-              icon={<UsersIcon className="w-12 text-yellow-300" />}
+              icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="passengers"
@@ -299,7 +299,7 @@ export default function SharedRideStep1({
               onDecrement={decrementLuggages}
               min={0}
               max={passengersCount}
-              icon={<BriefcaseIcon className="w-12 text-yellow-300" />}
+              icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"

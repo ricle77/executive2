@@ -53,7 +53,7 @@ export default function LocationCombobox({
         onClose={() => setQuery("")}
       >
         <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-          <MapPinIcon className="w-12 text-yellow-300" />
+          <MapPinIcon className="w-12 text-[#DBAE06]" />
 
           <ComboboxInput
             displayValue={(place: string) => place}

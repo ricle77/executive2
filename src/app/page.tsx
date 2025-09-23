@@ -14,7 +14,7 @@ export default function Home() {
       <div className="fixed bottom-0 left-0 w-full h-2/3 flex flex-col items-center justify-center p-16 gap-16 bg-white rounded-t-4xl">
         {/* First card links to shared ride */}
         <Link href="/shared-ride" className="w-full">
-          <div className="w-full flex items-center px-16 py-20 gap-16 bg-yellow-300 rounded-3xl active:bg-yellow-500">
+          <div className="w-full flex items-center px-16 py-20 gap-16 bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-3xl shadow-xl active:brightness-75">
             <div className="p-7 bg-white rounded-full">
               <UserGroupIcon className="w-24 text-zinc-900" />
             </div>
@@ -24,7 +24,7 @@ export default function Home() {
                 <h2 className="text-4xl font-bold text-zinc-900">Partagé</h2>
                 <div className="flex items-center px-6 py-3 gap-3 bg-zinc-900 rounded-2xl">
                   <span className="text-2xl text-white font-extrabold uppercase">Moins cher</span>
-                  <CurrencyEuroIcon className="size-8 text-yellow-300" />
+                  <CurrencyEuroIcon className="size-8 text-[#DBAE06]" />
                 </div>
               </div>
               <div className="text-2xl font-semibold text-zinc-700">

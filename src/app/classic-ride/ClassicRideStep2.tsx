@@ -82,7 +82,7 @@ export default function ClassicRideStep2({
                   <Radio
                     value={vehicle.name}
                     disabled={!isSuitable}
-                    className={`group relative flex items-center px-10 py-8 gap-12 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50 ${
+                    className={`group relative flex items-center px-10 py-8 gap-12 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50 ${
                       !isSuitable ? "opacity-30 cursor-not-allowed" : ""
                     }`}
                   >
@@ -102,7 +102,7 @@ export default function ClassicRideStep2({
                           {vehicle.name}
                         </h3>
                         {/* Check icon */}
-                        <CheckCircleIcon className="w-10 text-yellow-300 opacity-0 group-data-checked:opacity-100" />
+                        <CheckCircleIcon className="w-10 text-[#DBAE06] opacity-0 group-data-checked:opacity-100" />
                       </div>
 
                       <div className="flex items-center gap-6">
@@ -110,13 +110,13 @@ export default function ClassicRideStep2({
                           Capacité :
                         </span>
                         <div className="flex items-center gap-2">
-                          <UsersIcon className="w-8 text-yellow-300" />
+                          <UsersIcon className="w-8 text-[#DBAE06]" />
                           <span className="text-3xl text-zinc-900 font-semibold">
                             {vehicle.capacity.passengers}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <BriefcaseIcon className="w-8 text-yellow-300" />
+                          <BriefcaseIcon className="w-8 text-[#DBAE06]" />
                           <span className="text-3xl text-zinc-900 font-semibold">
                             {vehicle.capacity.luggage}
                           </span>

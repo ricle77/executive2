@@ -158,13 +158,13 @@ export default function ClassicRideStep1({
                 {/* Terminal option */}
                 <Radio
                   value="terminal"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
                   onClick={() => setSelectedDepart(DEFAULT_DEPARTURE)}
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
-                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
+                    <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <div className="flex-1">
                     <span className="text-3xl font-medium text-zinc-900">
                       Départ de cette borne
@@ -178,12 +178,12 @@ export default function ClassicRideStep1({
                 {/* Custom option */}
                 <Radio
                   value="custom"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
-                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
+                    <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <span className="flex-1 text-3xl font-medium text-zinc-900">
                     Autre lieu de départ
                   </span>
@@ -219,7 +219,7 @@ export default function ClassicRideStep1({
             <Field className="form-field">
               <Label className="form-label">Date de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
 
                 <Input
                   type="date"
@@ -240,7 +240,7 @@ export default function ClassicRideStep1({
               onDecrement={decrementPassengers}
               min={1}
               max={8}
-              icon={<UsersIcon className="w-12 text-yellow-300" />}
+              icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="passengers"
@@ -254,7 +254,7 @@ export default function ClassicRideStep1({
               onDecrement={decrementLuggages}
               min={0}
               max={passengersCount}
-              icon={<BriefcaseIcon className="w-12 text-yellow-300" />}
+              icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"
@@ -275,13 +275,13 @@ export default function ClassicRideStep1({
                 {/* Terminal option */}
                 <Radio
                   value="terminal"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
                   onClick={() => setSelectedDepart(DEFAULT_DEPARTURE)}
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
-                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
+                    <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <div className="flex-1">
                     <span className="text-3xl font-medium text-zinc-900">
                       Départ de cette borne
@@ -295,12 +295,12 @@ export default function ClassicRideStep1({
                 {/* Custom option */}
                 <Radio
                   value="custom"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-yellow-300 data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-yellow-300">
-                    <div className="w-4 h-4 bg-yellow-300 rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
+                    <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-yellow-300" />
+                  <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <span className="flex-1 text-3xl font-medium text-zinc-900">
                     Autre lieu de départ
                   </span>
@@ -336,7 +336,7 @@ export default function ClassicRideStep1({
             <Field className="form-field">
               <Label className="form-label">Date de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
                   name="date_time"
@@ -353,7 +353,7 @@ export default function ClassicRideStep1({
             <Field className="form-field">
               <Label className="form-label">Date de retour</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-yellow-300" />
+                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
                   name="date_time_return"
@@ -372,7 +372,7 @@ export default function ClassicRideStep1({
               onDecrement={decrementPassengers}
               min={1}
               max={8}
-              icon={<UsersIcon className="w-12 text-yellow-300" />}
+              icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="passengers"
@@ -386,7 +386,7 @@ export default function ClassicRideStep1({
               onDecrement={decrementLuggages}
               min={0}
               max={passengersCount}
-              icon={<BriefcaseIcon className="w-12 text-yellow-300" />}
+              icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"

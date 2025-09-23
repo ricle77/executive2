@@ -12,7 +12,7 @@ body {
 }
 
 .btn-secondary {
-  @apply w-full px-10 py-8 text-4xl text-zinc-900 font-bold bg-yellow-300 rounded-4xl active:bg-yellow-700 disabled:opacity-50;
+  @apply w-full px-10 py-8 text-4xl text-zinc-900 font-bold bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-4xl active:bg-yellow-700 disabled:opacity-50;
 }
 
 .form-field {
@@ -29,4 +29,8 @@ body {
 
 .form-textarea {
   @apply w-full px-10 py-8 text-3xl text-zinc-900 bg-zinc-50 rounded-3xl focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-zinc-500;
+}
+
+.text-gold {
+  @apply text-transparent bg-clip-text bg-gradient-to-br from-[#FFD700] to-[#B8860B]
 }

@@ -66,7 +66,7 @@ export default function SharedRidePage() {
           {/* Step */}
           <div className="flex items-center gap-4 text-white">
             <button type="button" onClick={handleBackClick}>
-              <ArrowLeftIcon className="w-12 text-yellow-300" />
+              <ArrowLeftIcon className="w-12 text-[#DBAE06]" />
             </button>
 
             <p className="text-3xl font-semibold">Étape {currentStep}</p>
