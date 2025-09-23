@@ -16,7 +16,7 @@ import SharedRideStep2 from "./SharedRideStep2";
 
 const stepTitles = [
   "On vous emmène où aujourd'hui ?",
-  "Sélectionnez vos sièges",
+  "Confirmez vos sièges",
   "Des options supplémentaires ?",
   "Entrez vos informations",
   "Vérifiez votre commande",
@@ -30,14 +30,10 @@ export default function SharedRidePage() {
 
   //Form validation states
   const [step1Valid, setStep1Valid] = useState<boolean>(false);
-  const [step2Valid, setStep2Valid] = useState<boolean>(false);
   const [step4Valid, setStep4Valid] = useState<boolean>(false);
 
   // Form action state
-  const [_message, formAction, _pending] = useActionState(
-    rideOrderAction,
-    null,
-  );
+  const [_message, formAction, _pending] = useActionState(rideOrderAction, null);
 
   // Form navigation functions
   const handleNextClick = useCallback(() => {
@@ -54,11 +50,6 @@ export default function SharedRidePage() {
       setCurrentStep((prevStep) => prevStep - 1);
     }
   }, [currentStep, router]);
-
-  // Summary functions
-  const _handleSummary = useCallback(() => {
-    setCurrentStep(6);
-  }, []);
 
   const handleModify = useCallback(() => {
     setCurrentStep(1);
@@ -80,9 +71,7 @@ export default function SharedRidePage() {
 
             <p className="text-3xl font-semibold">Étape {currentStep}</p>
           </div>
-          <h2 className="text-4xl font-bold text-white">
-            {stepTitles[currentStep - 1]}
-          </h2>
+          <h2 className="text-4xl font-bold text-white">{stepTitles[currentStep - 1]}</h2>
         </div>
       </div>
 
@@ -90,25 +79,15 @@ export default function SharedRidePage() {
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
           <Form action={formAction} id="shared-ride-form" className="h-full">
-            <SharedRideStep1
-              currentStep={currentStep}
-              onValidation={setStep1Valid}
-            />
+            <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
 
-            <SharedRideStep2
-              currentStep={currentStep}
-              onValidation={setStep2Valid}
-            />
+            <SharedRideStep2 currentStep={currentStep} />
 
             <RideStep3 currentStep={currentStep} />
 
             <RideStep4 currentStep={currentStep} onValidation={setStep4Valid} />
 
-            <Summary
-              currentStep={currentStep}
-              onModify={handleModify}
-              rideType="shared"
-            />
+            <Summary currentStep={currentStep} onModify={handleModify} rideType="shared" />
 
             <RideStep6 currentStep={currentStep} formId="shared-ride-form" />
 
@@ -116,14 +95,8 @@ export default function SharedRidePage() {
               <div className="w-full text-center p-16 flex gap-4 justify-center">
                 <Button
                   onClick={handleNextClick}
-                  disabled={
-                    (currentStep === 1 && !step1Valid) ||
-                    (currentStep === 2 && !step2Valid) ||
-                    (currentStep === 4 && !step4Valid)
-                  }
-                  className={
-                    currentStep === 5 ? "btn-secondary" : "btn-primary"
-                  }
+                  disabled={(currentStep === 1 && !step1Valid) || (currentStep === 4 && !step4Valid)}
+                  className={currentStep === 5 ? "btn-secondary" : "btn-primary"}
                 >
                   {currentStep === 5 ? "Confirmer et payer" : "Suivant"}
                 </Button>

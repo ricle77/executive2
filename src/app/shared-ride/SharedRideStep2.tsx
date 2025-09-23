@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { countSelectedSeats } from "../../utils/rideOrder/bitflags";
-import SeatSelection from "./SeatSelection";
+import { countSelectedSeats } from "../../backup/seatSelection/bitflags";
+import SeatDisplay from "./SeatDisplay";
 
 interface SharedRideStep2Props {
   currentStep: number;
-  onValidation?: (isValid: boolean) => void;
 }
 
 export default function SharedRideStep2({
   currentStep,
-  onValidation,
 }: SharedRideStep2Props) {
   const [selectedSeats, setSelectedSeats] = useState<string>("");
 
@@ -25,26 +23,6 @@ export default function SharedRideStep2({
     return parseInt(passengersInput.value, 10);
   }, []);
 
-  // Validation of the step
-  const validateStep = useCallback(() => {
-    const hasSeats = selectedSeats !== "";
-
-    let isValid = hasSeats;
-
-    if (isValid && passengersCount) {
-      const selectedSeatsCount = countSelectedSeats(
-        parseInt(selectedSeats, 10),
-      );
-      isValid = selectedSeatsCount === passengersCount;
-    }
-
-    if (onValidation) onValidation(isValid);
-  }, [selectedSeats, passengersCount, onValidation]);
-
-  useEffect(() => {
-    validateStep();
-  }, [validateStep]);
-
   return (
     <div className={currentStep === 2 ? "" : "hidden"}>
       {/* Hidden inputs */}
@@ -52,7 +30,7 @@ export default function SharedRideStep2({
       <input type="hidden" name="selected_seats" value={selectedSeats} />
 
       <div className="flex flex-col px-16 pt-16 gap-12">
-        <SeatSelection onSeatsSelect={setSelectedSeats} />
+        <SeatDisplay onSeatsSelect={setSelectedSeats} />
       </div>
     </div>
   );

@@ -1,72 +1,67 @@
-import { ArrowUpIcon } from "@heroicons/react/24/solid";
+import { useEffect, useMemo } from "react";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { countSelectedSeats, isSeatSelected, toggleSeat } from "../../utils/rideOrder/bitflags";
+import { ArrowUpIcon } from "@heroicons/react/24/solid";
 
-interface SeatSelectionProps {
+interface SeatDisplayProps {
   onSeatsSelect: (seats: string) => void;
 }
 
-// Vehicle layout (can be expanded for more vehicles)
-const vehicleLayout = {
-  rows: [
-    [{ type: "driver" }, { type: "seat", number: 1 }, { type: "seat", number: 2 }],
-    [
-      { type: "seat", number: 3 },
-      { type: "seat", number: 4 },
-      { type: "seat", number: 5 },
-    ],
-    [
-      { type: "seat", number: 6 },
-      { type: "seat", number: 7 },
-      { type: "seat", number: 8 },
-    ],
-  ],
-};
-
-export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
-  // State to manage selected seats
-  const [selectedSeats, setSelectedSeats] = useState<number>(0);
-
+export default function SeatDisplay({ onSeatsSelect }: SeatDisplayProps) {
   // Variables to manage the number of passengers and seats
   const passengersCount = useMemo(() => {
-    if (typeof window === "undefined") return null;
-
+    if (typeof window === "undefined") return 1;
     const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
-
     if (!passengersInput || !passengersInput.value) return 1;
-
     return parseInt(passengersInput.value, 10);
   }, []);
 
-  const selectedCount = useMemo(() => countSelectedSeats(selectedSeats), [selectedSeats]);
+  // Seats randomly selected depending on the number of passengers
+  const getSeatsForPassengers = (count: number): number[] => {
+    switch (count) {
+      case 1:
+        return [2];
+      case 2:
+        return [1, 2];
+      case 3:
+        return [2, 4, 5];
+      case 4:
+        return [2, 5, 7, 8];
+      case 5:
+        return [1, 2, 4, 7, 8];
+      case 6:
+        return [1, 2, 3, 5, 7, 8];
+      case 7:
+        return [1, 2, 3, 4, 5, 7, 8];
+      case 8:
+        return [1, 2, 3, 4, 5, 6, 7, 8];
+      default:
+        return [2, 3];
+    }
+  };
 
-  // Seats management handlers
-  const handleSeatClick = useCallback(
-    (seatNumber: number) => {
-      const newSeats = toggleSeat(selectedSeats, seatNumber);
-      setSelectedSeats(newSeats);
-      onSeatsSelect(newSeats.toString());
-    },
-    [selectedSeats, onSeatsSelect]
-  );
+  const hardcodedSelectedSeats = getSeatsForPassengers(passengersCount);
+
+  // Vehicle layout
+  const vehicleLayout = {
+    rows: [
+      [{ type: "driver" }, { type: "seat", number: 1 }, { type: "seat", number: 2 }],
+      [
+        { type: "seat", number: 3 },
+        { type: "seat", number: 4 },
+        { type: "seat", number: 5 },
+      ],
+      [
+        { type: "seat", number: 6 },
+        { type: "seat", number: 7 },
+        { type: "seat", number: 8 },
+      ],
+    ],
+  };
 
   useEffect(() => {
-    onSeatsSelect(selectedSeats.toString());
-  }, [selectedSeats, onSeatsSelect]);
-
-  const handleSeatDisplay = useCallback(
-    (seatNumber: number) => {
-      const isSelected = isSeatSelected(selectedSeats, seatNumber);
-
-      if (isSelected) {
-        return <Image src="/icons/seat-selected.svg" width={80} height={80} alt="Siège sélectionné" />;
-      }
-
-      return <Image src="/icons/seat-default.svg" width={80} height={80} alt="Siège disponible" />;
-    },
-    [selectedSeats]
-  );
+    const seatsString = hardcodedSelectedSeats.join(",");
+    onSeatsSelect(seatsString);
+  }, [onSeatsSelect]);
 
   // Render seat based on its type
   const renderSeat = (seat: any) => {
@@ -75,10 +70,16 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
     }
 
     if (seat.type === "seat") {
+      const isSelected = hardcodedSelectedSeats.includes(seat.number);
+
       return (
-        <button type="button" onClick={() => handleSeatClick(seat.number)}>
-          {handleSeatDisplay(seat.number)}
-        </button>
+        <div>
+          {isSelected ? (
+            <Image src="/icons/seat-selected.svg" width={80} height={80} alt="Siège sélectionné" />
+          ) : (
+            <Image src="/icons/seat-default.svg" width={80} height={80} alt="Siège disponible" />
+          )}
+        </div>
       );
     }
 
@@ -86,7 +87,7 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
   };
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       <div className="rounded-2xl border border-zinc-300">
         {/* Seats display */}
         <div className="flex flex-col items-center p-8 gap-8">
@@ -133,18 +134,9 @@ export default function SeatSelection({ onSeatsSelect }: SeatSelectionProps) {
       {/* Number of seats chosen */}
       <div className="flex items-center justify-center gap-4">
         <p className="text-4xl font-semibold text-zinc-900">
-          {selectedCount} siège{selectedCount > 1 ? "s" : ""} sélectionné
-          {selectedCount > 1 ? "s" : ""}
+          {hardcodedSelectedSeats.length} siège{hardcodedSelectedSeats.length > 1 ? "s" : ""} sélectionné
+          {hardcodedSelectedSeats.length > 1 ? "s" : ""}
         </p>
-        {passengersCount === null ? (
-          <p className="text-4xl font-medium text-red-500">
-            Erreur : le nombre de passagers n&apos;a pas été récupéré.
-          </p>
-        ) : (
-          <p className="text-4xl font-medium text-zinc-500">
-            ({passengersCount} siège{passengersCount > 1 ? "s" : ""} requis)
-          </p>
-        )}
       </div>
     </div>
   );
