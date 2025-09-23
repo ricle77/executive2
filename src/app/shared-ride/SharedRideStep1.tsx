@@ -11,7 +11,10 @@ interface SharedRideStep1Props {
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function SharedRideStep1({ currentStep, onValidation }: SharedRideStep1Props) {
+export default function SharedRideStep1({
+  currentStep,
+  onValidation,
+}: SharedRideStep1Props) {
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
@@ -62,24 +65,29 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   // Passengers & luggages count functions
   const incrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount
+      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount,
     );
   }, []);
 
   const decrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount
+      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount,
     );
   }, []);
 
   const incrementLuggages = useCallback(() => {
     setLuggagesCount(
-      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount) // ⚠️ À voir pour les bagages bonus
+      (prevLuggagesCount) =>
+        prevLuggagesCount <= passengersCount
+          ? prevLuggagesCount + 1
+          : prevLuggagesCount, // ⚠️ À voir pour les bagages bonus
     );
   }, [passengersCount]);
 
   const decrementLuggages = useCallback(() => {
-    setLuggagesCount((prevLuggagesCount) => (prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount));
+    setLuggagesCount((prevLuggagesCount) =>
+      prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount,
+    );
   }, []);
 
   // Effect to ensure luggages count is not greater than passengers count
@@ -105,8 +113,12 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
     } else {
       const dateReturnValue = dateTimeReturnRef.current?.value || "";
       const hasReturnDate = dateReturnValue.trim() !== "";
-      const hasValidDates = hasDate && hasReturnDate && new Date(dateReturnValue) > new Date(dateValue);
-      const isValid = hasValidRoute && hasValidDates && selectedDirection !== null;
+      const hasValidDates =
+        hasDate &&
+        hasReturnDate &&
+        new Date(dateReturnValue) > new Date(dateValue);
+      const isValid =
+        hasValidRoute && hasValidDates && selectedDirection !== null;
       if (onValidation) onValidation(isValid);
     }
   }, [selectedIndex, getRouteInfo, selectedDirection, onValidation]);
@@ -118,7 +130,11 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   return (
     <div className={currentStep === 1 ? "" : "hidden"}>
       {/* Tabs navigation */}
-      <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
+      <TabGroup
+        selectedIndex={selectedIndex}
+        onChange={setSelectedIndex}
+        className="flex flex-col px-16 pt-16 gap-16"
+      >
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
           <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
             Aller simple
@@ -213,7 +229,11 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
           {/* Ride with return panel */}
           <TabPanel className="flex flex-col gap-12">
             {/* Trip direction selector */}
-            <TripDirectionSelector value={selectedDirection} name="trip_direction" onChange={setSelectedDirection} />
+            <TripDirectionSelector
+              value={selectedDirection}
+              name="trip_direction"
+              onChange={setSelectedDirection}
+            />
 
             {/* Hotel selection */}
             <LocationCombobox
@@ -289,8 +309,16 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
         </TabPanels>
 
         {/* Hidden inputs for depart & destination */}
-        <input type="hidden" name="depart" value={getRouteInfo().depart || ""} />
-        <input type="hidden" name="destination" value={getRouteInfo().destination || ""} />
+        <input
+          type="hidden"
+          name="depart"
+          value={getRouteInfo().depart || ""}
+        />
+        <input
+          type="hidden"
+          name="destination"
+          value={getRouteInfo().destination || ""}
+        />
       </TabGroup>
     </div>
   );
