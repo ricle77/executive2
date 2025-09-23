@@ -63,6 +63,7 @@ export default function Summary({
   }, [currentStep]);
 
   // Function to get selected vehicle
+  // ⚠️ Should have used useCallback here?
   const getSelectedVehicle = () => {
     if (currentStep !== 5 || typeof window === "undefined") return null;
 
@@ -81,6 +82,7 @@ export default function Summary({
   const selectedVehicle = getSelectedVehicle();
 
   // Get passengers and luggages input
+  // ⚠️ Should have used useMemo here?
   const passengersInput =
     typeof window !== "undefined"
       ? (document.getElementById("passengersId") as HTMLInputElement | null)

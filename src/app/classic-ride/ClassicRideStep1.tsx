@@ -80,7 +80,7 @@ export default function ClassicRideStep1({
       (prevLuggagesCount) =>
         prevLuggagesCount <= passengersCount
           ? prevLuggagesCount + 1
-          : prevLuggagesCount, // ⚠️ À voir pour les bagages bonus
+          : prevLuggagesCount, // ⚠️ Ask client about bonus luggages
     );
   }, [passengersCount]);
 
@@ -253,7 +253,7 @@ export default function ClassicRideStep1({
               onIncrement={incrementLuggages}
               onDecrement={decrementLuggages}
               min={0}
-              max={passengersCount}
+              max={6}
               icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
@@ -385,7 +385,7 @@ export default function ClassicRideStep1({
               onIncrement={incrementLuggages}
               onDecrement={decrementLuggages}
               min={0}
-              max={passengersCount}
+              max={6}
               icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
