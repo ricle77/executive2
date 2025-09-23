@@ -7,7 +7,7 @@ export const hotels = [
   { id: 4, name: "Sofitel" },
 ];
 
-export const airports = [{ id: 5, name: "Aéroport CDG" }];
+export const airports = [{ id: 5, name: "Aéroport CDG - Terminal 2F" }];
 
 export const stations = [{ id: 6, name: "Gare de Chantilly" }];
 
