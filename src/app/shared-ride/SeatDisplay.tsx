@@ -7,10 +7,7 @@ interface SeatDisplayProps {
   onSeatsSelect: (seats: string) => void;
 }
 
-export default function SeatDisplay({
-  currentStep,
-  onSeatsSelect,
-}: SeatDisplayProps) {
+export default function SeatDisplay({ currentStep, onSeatsSelect }: SeatDisplayProps) {
   // ⚠️ Is there a better solution than currentStep in dependancy? Might need a rework here:
   // This issue was that in some steps during the form, the input was null and had no value,
   // resulting in wrong passengerCount
@@ -19,9 +16,7 @@ export default function SeatDisplay({
   // biome-ignore lint/correctness/useExhaustiveDependencies: DOM element access requires currentStep dependency
   const passengersCount = useMemo(() => {
     if (typeof window === "undefined") return 1;
-    const passengersInput = document.getElementById(
-      "passengersId",
-    ) as HTMLInputElement;
+    const passengersInput = document.getElementById("passengersId") as HTMLInputElement;
     if (!passengersInput || !passengersInput.value) return 1;
     return parseInt(passengersInput.value, 10);
   }, [currentStep]);
@@ -55,11 +50,7 @@ export default function SeatDisplay({
   // Vehicle layout
   const vehicleLayout = {
     rows: [
-      [
-        { type: "driver" },
-        { type: "seat", number: 1 },
-        { type: "seat", number: 2 },
-      ],
+      [{ type: "driver" }, { type: "seat", number: 1 }, { type: "seat", number: 2 }],
       [
         { type: "seat", number: 3 },
         { type: "seat", number: 4 },
@@ -81,14 +72,7 @@ export default function SeatDisplay({
   // Render seat based on its type
   const renderSeat = (seat: any) => {
     if (seat.type === "driver") {
-      return (
-        <Image
-          src="/icons/driver-wheel.svg"
-          width={80}
-          height={80}
-          alt="Chauffeur"
-        />
-      );
+      return <Image src="/icons/driver-wheel.svg" width={80} height={80} alt="Chauffeur" />;
     }
 
     if (seat.type === "seat") {
@@ -97,19 +81,9 @@ export default function SeatDisplay({
       return (
         <div>
           {isSelected ? (
-            <Image
-              src="/icons/seat-selected.svg"
-              width={80}
-              height={80}
-              alt="Siège sélectionné"
-            />
+            <Image src="/icons/seat-selected.svg" width={80} height={80} alt="Siège sélectionné" />
           ) : (
-            <Image
-              src="/icons/seat-default.svg"
-              width={80}
-              height={80}
-              alt="Siège disponible"
-            />
+            <Image src="/icons/seat-default.svg" width={80} height={80} alt="Siège disponible" />
           )}
         </div>
       );
@@ -125,9 +99,7 @@ export default function SeatDisplay({
         <div className="flex flex-col items-center p-8 gap-8">
           <div className="flex gap-2">
             <ArrowUpIcon className="w-8" />
-            <span className="text-3xl font-semibold text-zinc-500">
-              Avant du véhicule
-            </span>
+            <span className="text-3xl font-semibold text-zinc-500">Avant du véhicule</span>
             <ArrowUpIcon className="w-8" />
           </div>
 
@@ -147,48 +119,20 @@ export default function SeatDisplay({
         {/* Icons legend */}
         <div className="w-full grid grid-cols-2 gap-4 bg-zinc-50 rounded-b-2xl border border-zinc-300">
           <div className="flex items-center gap-4 mx-auto py-8">
-            <Image
-              src="/icons/driver-wheel.svg"
-              height={48}
-              width={48}
-              alt="Chauffeur"
-            />
-            <span className="text-3xl font-medium text-zinc-700">
-              Chauffeur
-            </span>
+            <Image src="/icons/driver-wheel.svg" height={48} width={48} alt="Chauffeur" />
+            <span className="text-3xl font-medium text-zinc-700">Chauffeur</span>
           </div>
           <div className="flex items-center gap-4 mx-auto py-8">
-            <Image
-              src="/icons/seat-selected.svg"
-              height={48}
-              width={48}
-              alt="Siège sélectionné"
-            />
-            <span className="text-3xl font-medium text-zinc-700">
-              Sélectionné
-            </span>
+            <Image src="/icons/seat-selected.svg" height={48} width={48} alt="Siège sélectionné" />
+            <span className="text-3xl font-medium text-zinc-700">Sélectionné</span>
           </div>
           <div className="flex items-center gap-4 mx-auto pb-8">
-            <Image
-              src="/icons/seat-default.svg"
-              height={48}
-              width={48}
-              alt="Siège disponible"
-            />
-            <span className="text-3xl font-medium text-zinc-700">
-              Disponible
-            </span>
+            <Image src="/icons/seat-default.svg" height={48} width={48} alt="Siège disponible" />
+            <span className="text-3xl font-medium text-zinc-700">Disponible</span>
           </div>
           <div className="flex items-center gap-4 mx-auto pb-8">
-            <Image
-              src="/icons/seat-disabled.svg"
-              height={48}
-              width={48}
-              alt="Siège indisponible"
-            />
-            <span className="text-3xl font-medium text-zinc-700">
-              Indisponible
-            </span>
+            <Image src="/icons/seat-disabled.svg" height={48} width={48} alt="Siège indisponible" />
+            <span className="text-3xl font-medium text-zinc-700">Indisponible</span>
           </div>
         </div>
       </div>

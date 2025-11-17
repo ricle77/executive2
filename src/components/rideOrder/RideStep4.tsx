@@ -6,10 +6,7 @@ interface RideStep4Props {
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function RideStep4({
-  currentStep,
-  onValidation,
-}: RideStep4Props) {
+export default function RideStep4({ currentStep, onValidation }: RideStep4Props) {
   // Validation of the step
   const validateStep = useCallback(() => {
     if (typeof window === "undefined") {
@@ -17,24 +14,13 @@ export default function RideStep4({
       return;
     }
 
-    const firstName =
-      (document.querySelector('input[name="first_name"]') as HTMLInputElement)
-        ?.value || "";
-    const lastName =
-      (document.querySelector('input[name="last_name"]') as HTMLInputElement)
-        ?.value || "";
-    const email =
-      (document.querySelector('input[name="email"]') as HTMLInputElement)
-        ?.value || "";
-    const phone =
-      (document.querySelector('input[name="phone"]') as HTMLInputElement)
-        ?.value || "";
+    const firstName = (document.querySelector('input[name="first_name"]') as HTMLInputElement)?.value || "";
+    const lastName = (document.querySelector('input[name="last_name"]') as HTMLInputElement)?.value || "";
+    const email = (document.querySelector('input[name="email"]') as HTMLInputElement)?.value || "";
+    const phone = (document.querySelector('input[name="phone"]') as HTMLInputElement)?.value || "";
 
     const allFieldsFilled =
-      firstName.trim() !== "" &&
-      lastName.trim() !== "" &&
-      email.trim() !== "" &&
-      phone.trim() !== "";
+      firstName.trim() !== "" && lastName.trim() !== "" && email.trim() !== "" && phone.trim() !== "";
 
     if (onValidation) onValidation(allFieldsFilled);
   }, [onValidation]);
@@ -91,8 +77,7 @@ export default function RideStep4({
             ></Input>
           </Field>
           <span className="text-2xl font-medium text-zinc-500">
-            Veuillez fournir votre numéro de téléphone afin que notre chauffeur
-            puisse vous joindre si nécessaire.
+            Veuillez fournir votre numéro de téléphone afin que notre chauffeur puisse vous joindre si nécessaire.
           </span>
         </div>
       </div>

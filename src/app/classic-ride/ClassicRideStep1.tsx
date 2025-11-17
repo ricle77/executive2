@@ -1,21 +1,5 @@
-import {
-  Field,
-  Input,
-  Label,
-  Radio,
-  RadioGroup,
-  Tab,
-  TabGroup,
-  TabList,
-  TabPanel,
-  TabPanels,
-} from "@headlessui/react";
-import {
-  BriefcaseIcon,
-  CalendarDaysIcon,
-  MapPinIcon,
-  UsersIcon,
-} from "@heroicons/react/24/solid";
+import { Field, Input, Label, Radio, RadioGroup, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { BriefcaseIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
@@ -28,25 +12,16 @@ interface ClassicRideStep1Props {
 
 const DEFAULT_DEPARTURE = "Borne 1";
 
-export default function ClassicRideStep1({
-  currentStep,
-  onValidation,
-}: ClassicRideStep1Props) {
+export default function ClassicRideStep1({ currentStep, onValidation }: ClassicRideStep1Props) {
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
   // Depart mode state
-  const [departMode, setDepartMode] = useState<"terminal" | "custom">(
-    "terminal",
-  );
+  const [departMode, setDepartMode] = useState<"terminal" | "custom">("terminal");
 
   // Comboboxes states
-  const [selectedDepart, setSelectedDepart] = useState<string | null>(
-    DEFAULT_DEPARTURE,
-  );
-  const [selectedDestination, setSelectedDestination] = useState<string | null>(
-    null,
-  );
+  const [selectedDepart, setSelectedDepart] = useState<string | null>(DEFAULT_DEPARTURE);
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
 
   // Dates refs
   const dateTimeRef = useRef<HTMLInputElement>(null);
@@ -77,17 +52,12 @@ export default function ClassicRideStep1({
 
   const incrementLuggages = useCallback(() => {
     setLuggagesCount(
-      (prevLuggagesCount) =>
-        prevLuggagesCount <= passengersCount
-          ? prevLuggagesCount + 1
-          : prevLuggagesCount, // ⚠️ Ask client about bonus luggages
+      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount), // ⚠️ Ask client about bonus luggages
     );
   }, [passengersCount]);
 
   const decrementLuggages = useCallback(() => {
-    setLuggagesCount((prevLuggagesCount) =>
-      prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount,
-    );
+    setLuggagesCount((prevLuggagesCount) => (prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount));
   }, []);
 
   // Effect to ensure luggages count is not greater than passengers count
@@ -104,8 +74,7 @@ export default function ClassicRideStep1({
   const validateStep = useCallback(() => {
     const dateValue = dateTimeRef.current?.value || "";
     const hasDate = dateValue.trim() !== "";
-    const hasValidRoute =
-      selectedDepart !== null && selectedDestination !== null;
+    const hasValidRoute = selectedDepart !== null && selectedDestination !== null;
 
     if (selectedIndex === 0) {
       const isValid = hasValidRoute && hasDate;
@@ -113,10 +82,7 @@ export default function ClassicRideStep1({
     } else {
       const dateReturnValue = dateTimeReturnRef.current?.value || "";
       const hasReturnDate = dateReturnValue.trim() !== "";
-      const hasValidDates =
-        hasDate &&
-        hasReturnDate &&
-        new Date(dateReturnValue) > new Date(dateValue);
+      const hasValidDates = hasDate && hasReturnDate && new Date(dateReturnValue) > new Date(dateValue);
       const isValid = hasValidRoute && hasValidDates;
       if (onValidation) onValidation(isValid);
     }
@@ -129,11 +95,7 @@ export default function ClassicRideStep1({
   return (
     <div className={currentStep === 1 ? "" : "hidden"}>
       {/* Tabs navigation */}
-      <TabGroup
-        selectedIndex={selectedIndex}
-        onChange={setSelectedIndex}
-        className="flex flex-col px-16 pt-16 gap-16"
-      >
+      <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
           <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
             Aller simple
@@ -150,11 +112,7 @@ export default function ClassicRideStep1({
             {/* Depart selection */}
             <Field className="form-field">
               <Label className="form-label">Départ</Label>
-              <RadioGroup
-                value={departMode}
-                onChange={setDepartMode}
-                className="flex flex-col gap-4"
-              >
+              <RadioGroup value={departMode} onChange={setDepartMode} className="flex flex-col gap-4">
                 {/* Terminal option */}
                 <Radio
                   value="terminal"
@@ -166,12 +124,8 @@ export default function ClassicRideStep1({
                   </div>
                   <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <div className="flex-1">
-                    <span className="text-3xl font-medium text-zinc-900">
-                      Départ de cette borne
-                    </span>
-                    <p className="text-2xl text-zinc-500">
-                      {DEFAULT_DEPARTURE}
-                    </p>
+                    <span className="text-3xl font-medium text-zinc-900">Départ de cette borne</span>
+                    <p className="text-2xl text-zinc-500">{DEFAULT_DEPARTURE}</p>
                   </div>
                 </Radio>
 
@@ -184,9 +138,7 @@ export default function ClassicRideStep1({
                     <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
                   <MapPinIcon className="w-12 text-[#DBAE06]" />
-                  <span className="flex-1 text-3xl font-medium text-zinc-900">
-                    Autre lieu de départ
-                  </span>
+                  <span className="flex-1 text-3xl font-medium text-zinc-900">Autre lieu de départ</span>
                 </Radio>
               </RadioGroup>
 
@@ -267,11 +219,7 @@ export default function ClassicRideStep1({
             {/* Depart selection */}
             <Field className="form-field">
               <Label className="form-label">Départ</Label>
-              <RadioGroup
-                value={departMode}
-                onChange={setDepartMode}
-                className="flex flex-col gap-4"
-              >
+              <RadioGroup value={departMode} onChange={setDepartMode} className="flex flex-col gap-4">
                 {/* Terminal option */}
                 <Radio
                   value="terminal"
@@ -283,12 +231,8 @@ export default function ClassicRideStep1({
                   </div>
                   <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <div className="flex-1">
-                    <span className="text-3xl font-medium text-zinc-900">
-                      Départ de cette borne
-                    </span>
-                    <p className="text-2xl text-zinc-500">
-                      {DEFAULT_DEPARTURE}
-                    </p>
+                    <span className="text-3xl font-medium text-zinc-900">Départ de cette borne</span>
+                    <p className="text-2xl text-zinc-500">{DEFAULT_DEPARTURE}</p>
                   </div>
                 </Radio>
 
@@ -301,9 +245,7 @@ export default function ClassicRideStep1({
                     <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
                   <MapPinIcon className="w-12 text-[#DBAE06]" />
-                  <span className="flex-1 text-3xl font-medium text-zinc-900">
-                    Autre lieu de départ
-                  </span>
+                  <span className="flex-1 text-3xl font-medium text-zinc-900">Autre lieu de départ</span>
                 </Radio>
               </RadioGroup>
 
@@ -397,11 +339,7 @@ export default function ClassicRideStep1({
 
         {/* Hidden inputs for depart & destination */}
         <input type="hidden" name="depart" value={selectedDepart || ""} />
-        <input
-          type="hidden"
-          name="destination"
-          value={selectedDestination || ""}
-        />
+        <input type="hidden" name="destination" value={selectedDestination || ""} />
       </TabGroup>
     </div>
   );

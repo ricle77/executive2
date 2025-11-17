@@ -15,10 +15,7 @@ export default function SharedRideStep2({ currentStep }: SharedRideStep2Props) {
       <input type="hidden" name="selected_seats" value={selectedSeats} />
 
       <div className="flex flex-col px-16 pt-16 gap-12">
-        <SeatDisplay
-          currentStep={currentStep}
-          onSeatsSelect={setSelectedSeats}
-        />
+        <SeatDisplay currentStep={currentStep} onSeatsSelect={setSelectedSeats} />
       </div>
     </div>
   );

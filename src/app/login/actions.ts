@@ -20,7 +20,7 @@ export async function loginAction(_prevState: any, formData: FormData) {
 
   if (typeof validation === "string") return validation;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: validation.username,
     password: validation.password,

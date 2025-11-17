@@ -2,9 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
 
 export async function proxy(request: NextRequest) {
-  return process.env.NODE_ENV === "production"
-    ? await updateSession(request)
-    : NextResponse.next();
+  return process.env.NODE_ENV === "production" ? await updateSession(request) : NextResponse.next();
 }
 
 export const config = {

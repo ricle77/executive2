@@ -1,11 +1,4 @@
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-  Field,
-  Label,
-} from "@headlessui/react";
+import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Field, Label } from "@headlessui/react";
 import { MapPinIcon } from "@heroicons/react/24/solid";
 import { useMemo, useState } from "react";
 
@@ -24,34 +17,17 @@ interface LocationComboboxProps {
   onChange: (value: string | null) => void;
 }
 
-export default function LocationCombobox({
-  label,
-  value,
-  name,
-  placeholder,
-  places,
-  onChange,
-}: LocationComboboxProps) {
+export default function LocationCombobox({ label, value, name, placeholder, places, onChange }: LocationComboboxProps) {
   const [query, setQuery] = useState("");
 
   const filteredPlaces = useMemo(() => {
-    return query === ""
-      ? places
-      : places.filter((place) =>
-          place.name.toLowerCase().includes(query.toLowerCase()),
-        );
+    return query === "" ? places : places.filter((place) => place.name.toLowerCase().includes(query.toLowerCase()));
   }, [query, places]);
 
   return (
     <Field className="form-field">
       <Label className="form-label">{label}</Label>
-      <Combobox
-        immediate
-        value={value}
-        name={name}
-        onChange={onChange}
-        onClose={() => setQuery("")}
-      >
+      <Combobox immediate value={value} name={name} onChange={onChange} onClose={() => setQuery("")}>
         <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
           <MapPinIcon className="w-12 text-[#DBAE06]" />
 

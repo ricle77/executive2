@@ -46,9 +46,7 @@ export default function Counter({
           >
             -
           </button>
-          <span className="text-3xl font-semibold min-w-16 text-center">
-            {value}
-          </span>
+          <span className="text-3xl font-semibold min-w-16 text-center">{value}</span>
           <button
             type="button"
             onClick={onIncrement}

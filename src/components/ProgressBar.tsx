@@ -48,10 +48,7 @@ export default function ProgressBar({ currentStep }: ProgressBarProps) {
   return (
     <div className="w-full flex items-center">
       {steps.map((step) => (
-        <div
-          key={step.stepNumber}
-          className={`flex items-center ${step.isLast ? "" : "flex-1"}`}
-        >
+        <div key={step.stepNumber} className={`flex items-center ${step.isLast ? "" : "flex-1"}`}>
           <StepCircle step={step} />
           {!step.isLast && <ConnectionLine />}
         </div>

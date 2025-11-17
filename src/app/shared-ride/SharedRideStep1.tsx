@@ -1,19 +1,5 @@
-import {
-  Field,
-  Input,
-  Label,
-  Tab,
-  TabGroup,
-  TabList,
-  TabPanel,
-  TabPanels,
-} from "@headlessui/react";
-import {
-  BriefcaseIcon,
-  CalendarDaysIcon,
-  InformationCircleIcon,
-  UsersIcon,
-} from "@heroicons/react/24/solid";
+import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { BriefcaseIcon, CalendarDaysIcon, InformationCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
@@ -25,21 +11,14 @@ interface SharedRideStep1Props {
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function SharedRideStep1({
-  currentStep,
-  onValidation,
-}: SharedRideStep1Props) {
+export default function SharedRideStep1({ currentStep, onValidation }: SharedRideStep1Props) {
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
   // Comboboxes states
   const [selectedDepart, setSelectedDepart] = useState<string | null>(null);
-  const [selectedDestination, setSelectedDestination] = useState<string | null>(
-    null,
-  );
-  const [selectedDirection, setSelectedDirection] = useState<string | null>(
-    "hotel-to-station",
-  );
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
+  const [selectedDirection, setSelectedDirection] = useState<string | null>("hotel-to-station");
 
   // Dates refs
   const dateTimeRef = useRef<HTMLInputElement>(null);
@@ -95,17 +74,12 @@ export default function SharedRideStep1({
 
   const incrementLuggages = useCallback(() => {
     setLuggagesCount(
-      (prevLuggagesCount) =>
-        prevLuggagesCount <= passengersCount
-          ? prevLuggagesCount + 1
-          : prevLuggagesCount, // ⚠️ À voir pour les bagages bonus
+      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount), // ⚠️ À voir pour les bagages bonus
     );
   }, [passengersCount]);
 
   const decrementLuggages = useCallback(() => {
-    setLuggagesCount((prevLuggagesCount) =>
-      prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount,
-    );
+    setLuggagesCount((prevLuggagesCount) => (prevLuggagesCount > 0 ? prevLuggagesCount - 1 : prevLuggagesCount));
   }, []);
 
   // Effect to ensure luggages count is not greater than passengers count
@@ -131,12 +105,8 @@ export default function SharedRideStep1({
     } else {
       const dateReturnValue = dateTimeReturnRef.current?.value || "";
       const hasReturnDate = dateReturnValue.trim() !== "";
-      const hasValidDates =
-        hasDate &&
-        hasReturnDate &&
-        new Date(dateReturnValue) > new Date(dateValue);
-      const isValid =
-        hasValidRoute && hasValidDates && selectedDirection !== null;
+      const hasValidDates = hasDate && hasReturnDate && new Date(dateReturnValue) > new Date(dateValue);
+      const isValid = hasValidRoute && hasValidDates && selectedDirection !== null;
       if (onValidation) onValidation(isValid);
     }
   }, [selectedIndex, getRouteInfo, selectedDirection, onValidation]);
@@ -148,11 +118,7 @@ export default function SharedRideStep1({
   return (
     <div className={currentStep === 1 ? "" : "hidden"}>
       {/* Tabs navigation */}
-      <TabGroup
-        selectedIndex={selectedIndex}
-        onChange={setSelectedIndex}
-        className="flex flex-col px-16 pt-16 gap-16"
-      >
+      <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
           <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
             Aller simple
@@ -190,16 +156,11 @@ export default function SharedRideStep1({
               <div className="flex items-center px-8 py-6 gap-8 bg-zinc-50 rounded-2xl border border-zinc-300">
                 <InformationCircleIcon className="size-12 text-[#DBAE06]" />
                 <div className="flex flex-col gap-1">
-                  <p className="text-2xl font-semibold text-zinc-500">
-                    Dépose au Terminal 2F uniquement.
-                  </p>
+                  <p className="text-2xl font-semibold text-zinc-500">Dépose au Terminal 2F uniquement.</p>
                   <p className="text-2xl text-zinc-500">
-                    Pour une dépose à un autre Terminal, un supplément de 10€
-                    sera ajouté.
+                    Pour une dépose à un autre Terminal, un supplément de 10€ sera ajouté.
                   </p>
-                  <p className="text-2xl text-zinc-500">
-                    Merci de le signaler au chauffeur
-                  </p>
+                  <p className="text-2xl text-zinc-500">Merci de le signaler au chauffeur</p>
                 </div>
               </div>
             )}
@@ -254,11 +215,7 @@ export default function SharedRideStep1({
           {/* Ride with return panel */}
           <TabPanel className="flex flex-col gap-12">
             {/* Trip direction selector */}
-            <TripDirectionSelector
-              value={selectedDirection}
-              name="trip_direction"
-              onChange={setSelectedDirection}
-            />
+            <TripDirectionSelector value={selectedDirection} name="trip_direction" onChange={setSelectedDirection} />
 
             {/* Hotel selection */}
             <LocationCombobox
@@ -334,16 +291,8 @@ export default function SharedRideStep1({
         </TabPanels>
 
         {/* Hidden inputs for depart & destination */}
-        <input
-          type="hidden"
-          name="depart"
-          value={getRouteInfo().depart || ""}
-        />
-        <input
-          type="hidden"
-          name="destination"
-          value={getRouteInfo().destination || ""}
-        />
+        <input type="hidden" name="depart" value={getRouteInfo().depart || ""} />
+        <input type="hidden" name="destination" value={getRouteInfo().destination || ""} />
       </TabGroup>
     </div>
   );
