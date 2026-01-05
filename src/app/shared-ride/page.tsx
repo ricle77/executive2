@@ -4,7 +4,8 @@ import { Button } from "@headlessui/react";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { useActionState, useCallback, useState } from "react";
+import { Suspense, useActionState, useCallback, useState } from "react";
+
 import ProgressBar from "@/components/ProgressBar";
 import RideStep3 from "@/components/rideOrder/RideStep3";
 import RideStep4 from "@/components/rideOrder/RideStep4";
@@ -79,7 +80,9 @@ export default function SharedRidePage() {
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
           <Form action={formAction} id="shared-ride-form" className="h-full">
-            <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
+            <Suspense>
+              <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
+            </Suspense>
 
             <SharedRideStep2 currentStep={currentStep} />
 

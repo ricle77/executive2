@@ -1,6 +1,8 @@
 import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { BriefcaseIcon, CalendarDaysIcon, InformationCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
+import { connection } from "next/server";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
 import { allPlaces, hotels, hotelsStations } from "@/lib/definitions";
@@ -11,7 +13,8 @@ interface SharedRideStep1Props {
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function SharedRideStep1({ currentStep, onValidation }: SharedRideStep1Props) {
+export default async function SharedRideStep1({ currentStep, onValidation }: Readonly<SharedRideStep1Props>) {
+  await connection();
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
@@ -62,19 +65,19 @@ export default function SharedRideStep1({ currentStep, onValidation }: SharedRid
   // Passengers & luggages count functions
   const incrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount,
+      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount
     );
   }, []);
 
   const decrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount,
+      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount
     );
   }, []);
 
   const incrementLuggages = useCallback(() => {
     setLuggagesCount(
-      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount), // ⚠️ À voir pour les bagages bonus
+      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount) // ⚠️ À voir pour les bagages bonus
     );
   }, [passengersCount]);
 
