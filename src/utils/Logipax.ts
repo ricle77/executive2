@@ -12,13 +12,13 @@ type LogipaxResult = { data: any[]; error: null } | { data: null; error: Error }
 /* ************************************************************************** */
 
 const AUTH_DATA = {
-  grant_type: process.env.grant_type ?? "",
-  username: process.env.username ?? "",
-  password: process.env.password ?? "",
-  base_name: process.env.base_name ?? "",
-  base_user: process.env.base_user ?? "",
-  base_password: process.env.base_password ?? "",
-  base_server: process.env.base_server ?? "",
+  grant_type: process.env.GRANT_TYPE ?? "",
+  username: process.env.USERNAME ?? "",
+  password: process.env.PASSWORD ?? "",
+  base_name: process.env.BASE_NAME ?? "",
+  base_user: process.env.BASE_USER ?? "",
+  base_password: process.env.BASE_PASSWORD ?? "",
+  base_server: process.env.BASE_SERVER ?? "",
 };
 
 /* ************************************************************************** */
