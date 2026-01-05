@@ -9,12 +9,14 @@ import {
 } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import { useCallback } from "react";
-import { vehicles } from "@/lib/definitions";
+
+import { vehiclesConfig } from "@/lib/definitions";
 
 interface SummaryProps {
   currentStep: number;
   onModify: () => void;
   rideType?: "shared" | "classic";
+  vehicles?: any[];
 }
 
 // Function to format date and time
@@ -32,7 +34,7 @@ const formatDateTime = (dateTimeString: string) => {
   });
 };
 
-export default function Summary({ currentStep, onModify, rideType }: SummaryProps) {
+export default function Summary({ currentStep, onModify, rideType, vehicles = [] }: SummaryProps) {
   // Function to get ride information
   const getRideInfo = useCallback(() => {
     if (currentStep !== 5 || typeof window === "undefined") return null;
@@ -56,7 +58,11 @@ export default function Summary({ currentStep, onModify, rideType }: SummaryProp
     if (currentStep !== 5 || typeof window === "undefined") return null;
 
     if (rideType === "shared") {
-      return vehicles.find((vehicle) => vehicle.name === "Minibus");
+      return {
+        name: "VAN",
+        icon: vehiclesConfig.VAN.icon,
+        capacity: vehiclesConfig.VAN.capacity,
+      };
     }
 
     const selectedVehicleInput = document.getElementById("selected_vehicle") as HTMLInputElement;

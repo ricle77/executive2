@@ -2,14 +2,14 @@ import { Field, Radio, RadioGroup } from "@headlessui/react";
 import { BriefcaseIcon, CheckCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { vehicles } from "@/lib/definitions";
 
 interface ClassicRideStep2Props {
   currentStep: number;
   onValidation?: (isValid: boolean) => void;
+  vehicles: any[];
 }
 
-export default function ClassicRideStep2({ currentStep, onValidation }: ClassicRideStep2Props) {
+export default function ClassicRideStep2({ currentStep, onValidation, vehicles }: ClassicRideStep2Props) {
   const [selectedVehicle, setSelectedVehicle] = useState<string>("");
 
   // ⚠️ Is there a better solution than currentStep in dependancy? Might need a rework here:
@@ -95,7 +95,7 @@ export default function ClassicRideStep2({ currentStep, onValidation }: ClassicR
 
                     {/* Price */}
                     <div className="flex flex-col gap-3 text-right">
-                      <span className="text-4xl font-bold text-zinc-900">{vehicle.price}</span>
+                      <span className="text-4xl font-bold text-zinc-900">-</span>
                       <p className="text-2xl text-zinc-500">Prix total</p>
                     </div>
                   </Radio>

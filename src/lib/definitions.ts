@@ -15,23 +15,18 @@ export const hotelsStations = [...hotels, ...stations];
 
 export const allPlaces = [...hotels, ...airports, ...stations];
 
-export const vehicles = [
-  {
-    name: "Berline",
+// Objects for vehicle definitions matching Logipax API
+export const vehiclesConfig = {
+  BERLINE: {
     icon: "/icons/berline.svg",
     capacity: { passengers: 4, luggage: 2 },
-    price: "51,38€",
   },
-  {
-    name: "Monospace",
+  MINIVAN: {
     icon: "/icons/monospace.svg",
     capacity: { passengers: 6, luggage: 4 },
-    price: "68,50€",
   },
-  {
-    name: "Minibus",
+  VAN: {
     icon: "/icons/minibus.svg",
     capacity: { passengers: 8, luggage: 6 },
-    price: "85,20€",
   },
-];
+};
