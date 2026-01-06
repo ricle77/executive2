@@ -15,9 +15,9 @@ export async function proxy(request: NextRequest) {
   if (user) {
     if (!user.email?.startsWith("borne") && !pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
       redirect("<URL_PANNEAU_ADMIN>");
+    } else if (user.email?.startsWith("borne") && pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
+      redirect("/");
     }
-  } else if (user.email?.startsWith("borne") && pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
-    redirect("/");
   }
 
   return process.env.NODE_ENV === "production" ? await updateSession(request) : NextResponse.next();
