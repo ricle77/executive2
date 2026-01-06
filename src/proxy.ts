@@ -1,7 +1,25 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
+import { createClient } from "./utils/supabase/server";
+import { redirect } from "next/navigation";
 
+// 🚧 V0 proxy
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const db = await createClient();
+
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+
+  if (user) {
+    if (!user.email?.startsWith("borne") && !pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
+      redirect("<URL_PANNEAU_ADMIN>");
+    }
+  } else if (user.email?.startsWith("borne") && pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
+    redirect("/");
+  }
+
   return process.env.NODE_ENV === "production" ? await updateSession(request) : NextResponse.next();
 }
 
