@@ -1,6 +1,10 @@
-export type ServerModel = {
-  Base_Server: string;
-  Base_Name: string;
-  Base_User: string;
-  Base_Password: string;
-};
+import z from "zod";
+
+export const ServerModel = z.object({
+  base_server: z.string(),
+  base_name: z.string(),
+  base_user: z.string(),
+  base_password: z.string(),
+});
+
+export type ServerModel = z.infer<typeof ServerModel>;
