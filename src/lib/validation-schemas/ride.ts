@@ -21,7 +21,7 @@ export const rideSchema = z.object({
   // Step 4 - Client info
   first_name: z.string().trim().min(1, "Le prénom est requis"),
   last_name: z.string().trim().min(1, "Le nom est requis"),
-  email: z.string().email("Email invalide"),
+  email: z.email("Email invalide"),
   phone: z.string().trim().min(1, "Le numéro de téléphone est requis"),
 
   // Step 5 - Payment info
