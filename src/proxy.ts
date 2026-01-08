@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
   } = await db.auth.getUser();
 
   if (user) {
-    const isAdminRoute = pathname.startsWith("/associations") || pathname.startsWith("/logs");
+    const isAdminRoute = pathname.startsWith("/associations") || pathname.startsWith("/logs") || pathname.startsWith("/logout");
 
     if (!user.email?.startsWith("borne") && !isAdminRoute) {
       return NextResponse.redirect(new URL("/associations", request.url));
