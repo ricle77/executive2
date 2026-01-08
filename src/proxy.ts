@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
 import { createClient } from "./utils/supabase/server";
@@ -13,9 +12,11 @@ export async function proxy(request: NextRequest) {
   } = await db.auth.getUser();
 
   if (user) {
-    if (!user.email?.startsWith("borne") && !pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
-      return NextResponse.redirect(new URL("<URL_PANNEAU_ADMIN>", request.url));
-    } else if (user.email?.startsWith("borne") && pathname.startsWith("<URL_PANNEAU_ADMIN>")) {
+    const isAdminRoute = pathname.startsWith("/associations") || pathname.startsWith("/logs");
+
+    if (!user.email?.startsWith("borne") && !isAdminRoute) {
+      return NextResponse.redirect(new URL("/associations", request.url));
+    } else if (user.email?.startsWith("borne") && isAdminRoute) {
       return NextResponse.redirect(new URL("/", request.url));
     }
   }
