@@ -29,24 +29,24 @@ export default function RideStep4({ currentStep, onValidation }: RideStep4Props)
     <div className={currentStep === 4 ? "" : "hidden"}>
       <div className="flex flex-col px-16 pt-16 gap-12">
         <Field className="form-field">
-          <Label className="form-label">Prénom</Label>
-          <Input
-            type="text"
-            name="first_name"
-            onChange={validateStep}
-            placeholder="Ex : Marie"
-            className="form-input"
-            required
-          ></Input>
-        </Field>
-
-        <Field className="form-field">
           <Label className="form-label">Nom</Label>
           <Input
             type="text"
             name="last_name"
             onChange={validateStep}
             placeholder="Ex : Dupont"
+            className="form-input"
+            required
+          ></Input>
+        </Field>
+
+        <Field className="form-field">
+          <Label className="form-label">Prénom</Label>
+          <Input
+            type="text"
+            name="first_name"
+            onChange={validateStep}
+            placeholder="Ex : Marie"
             className="form-input"
             required
           ></Input>
