@@ -14,7 +14,7 @@ export default function Home() {
       <div className="fixed bottom-0 left-0 w-full h-2/3 flex flex-col items-center justify-center p-16 gap-16 bg-white rounded-t-4xl">
         {/* First card links to shared ride */}
         <Link href="/shared-ride" className="w-full">
-          <div className="w-full flex items-center px-16 py-20 gap-16 bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-3xl shadow-xl active:brightness-75">
+          <div className="w-full flex items-center px-16 py-20 gap-16 bg-linear-to-br from-[#FFD700] to-[#B8860B] rounded-3xl shadow-xl active:brightness-75">
             <div className="p-7 bg-white rounded-full">
               <UserGroupIcon className="w-24 text-zinc-900" />
             </div>

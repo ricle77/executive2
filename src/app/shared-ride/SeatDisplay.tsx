@@ -1,3 +1,5 @@
+"use client";
+
 import { ArrowUpIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
 import { useEffect, useMemo } from "react";

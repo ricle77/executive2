@@ -1,6 +1,7 @@
+"use client";
+
 import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { BriefcaseIcon, CalendarDaysIcon, InformationCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
-import { connection } from "next/server";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Counter from "@/components/Counter";
@@ -13,8 +14,7 @@ interface SharedRideStep1Props {
   onValidation?: (isValid: boolean) => void;
 }
 
-export default async function SharedRideStep1({ currentStep, onValidation }: Readonly<SharedRideStep1Props>) {
-  await connection();
+export default function SharedRideStep1({ currentStep, onValidation }: Readonly<SharedRideStep1Props>) {
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 

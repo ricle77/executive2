@@ -1,3 +1,5 @@
+"use client";
+
 import { Field, Radio, RadioGroup } from "@headlessui/react";
 import { BriefcaseIcon, CheckCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
 import Image from "next/image";
