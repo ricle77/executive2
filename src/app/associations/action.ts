@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { SumUp } from "@sumup/sdk";
 
 import { createClient } from "@/utils/supabase/server";
 
@@ -14,6 +15,9 @@ const associationSchema = z.object({
 // SERVER ACTION FUNCTION
 export async function associationAction(_prevState: any, formData: FormData) {
   const supabase = await createClient();
+
+  // Afficher le user connecté 
+  const { data: { user } } = await supabase.auth.getUser();
 
   // Form data validation
   const validatedData = associationSchema.safeParse({
@@ -31,6 +35,8 @@ export async function associationAction(_prevState: any, formData: FormData) {
   }
 
   // Get user ID from email
+  // Echoue si l'utilisateur n'est pas connecté.
+  // TODO : afficher un message clair si retour : JSON object requested, multiple (or no) rows returned
   const { data: userData, error: userError } = await supabase
     .from("users")
     .select("id")
@@ -40,17 +46,38 @@ export async function associationAction(_prevState: any, formData: FormData) {
   if (userError) {
     console.error(userError);
 
-    return {
+    return { 
       success: false,
       message: userError.message,
     };
   }
 
+  // Call SUMUP API to pair TPE
+  const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
+  const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
+
+  if (!SUMUP_API_KEY || !SUMUP_MERCHANT_CODE) {
+    return {
+      success: false,
+      message: "Configuration SumUp manquante. Veuillez contacter l'administrateur.",
+    };
+  }
+
+  const sumupClient = new SumUp({ apiKey: SUMUP_API_KEY });
+  const pairingResult = await sumupClient.readers.create(SUMUP_MERCHANT_CODE, {
+    pairing_code: validatedData.data.tpe_code,
+    name: validatedData.data.email,
+  });
+
+  // TODO : Traiter erreurs API
+  
+
   // Upsert association into the database
+  // pairingResult.id est l'id du TPE retourné par l'API SUMUP.
   const { error } = await supabase
     .from("tpe_associations")
     .upsert(
-      { user_id: userData.id, tpe_code: validatedData.data.tpe_code, updated_at: new Date().toISOString() },
+      { user_id: userData.id, tpe_code: pairingResult.id, updated_at: new Date().toISOString() },
       { onConflict: "user_id" }
     );
 
