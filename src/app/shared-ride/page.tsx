@@ -1,113 +1,14 @@
-"use client";
+import { Suspense } from "react";
 
-import { Button } from "@headlessui/react";
-import { ArrowLeftIcon } from "@heroicons/react/24/solid";
-import Form from "next/form";
-import { useRouter } from "next/navigation";
-import { Suspense, useActionState, useCallback, useState } from "react";
+import { createLogipaxClient } from "@/utils/Logipax";
+import SharedRideClient from "./SharedRideClient";
 
-import ProgressBar from "@/components/ProgressBar";
-import RideStep3 from "@/components/rideOrder/RideStep3";
-import RideStep4 from "@/components/rideOrder/RideStep4";
-import RideStep6 from "@/components/rideOrder/RideStep6";
-import Summary from "@/components/Summary";
-import { rideOrderAction } from "../../utils/rideOrder/action";
-import SharedRideStep1 from "./SharedRideStep1";
-import SharedRideStep2 from "./SharedRideStep2";
-
-const stepTitles = [
-  "On vous emmène où aujourd'hui ?",
-  "Confirmez vos sièges",
-  "Des options supplémentaires ?",
-  "Entrez vos informations",
-  "Vérifiez votre commande",
-  "Choisissez votre méthode de paiement",
-];
-
-export default function SharedRidePage() {
-  // Form navigation states
-  const [currentStep, setCurrentStep] = useState<number>(1);
-  const router = useRouter();
-
-  //Form validation states
-  const [step1Valid, setStep1Valid] = useState<boolean>(false);
-  const [step4Valid, setStep4Valid] = useState<boolean>(false);
-
-  // Form action state
-  const [_message, formAction, _pending] = useActionState(rideOrderAction, null);
-
-  // Form navigation functions
-  const handleNextClick = useCallback(() => {
-    if (currentStep === 1 && !step1Valid) {
-      return;
-    }
-    setCurrentStep((prevStep) => prevStep + 1);
-  }, [currentStep, step1Valid]);
-
-  const handleBackClick = useCallback(() => {
-    if (currentStep === 1) {
-      router.back();
-    } else {
-      setCurrentStep((prevStep) => prevStep - 1);
-    }
-  }, [currentStep, router]);
-
-  const handleModify = useCallback(() => {
-    setCurrentStep(1);
-  }, []);
+export default async function SharedRidePage() {
+  const productPromise = createLogipaxClient().then((client) => client.get_produit());
 
   return (
-    <div className="flex flex-col h-full bg-zinc-900">
-      {/* Progress bar + titles */}
-      <div className="h-1/3 flex flex-col justify-center gap-16 px-16 pt-28">
-        <ProgressBar currentStep={currentStep} />
-
-        {/* Step + title */}
-        <div className="flex flex-col gap-8">
-          {/* Step */}
-          <div className="flex items-center gap-4 text-white">
-            <button type="button" onClick={handleBackClick}>
-              <ArrowLeftIcon className="w-12 text-[#DBAE06]" />
-            </button>
-
-            <p className="text-3xl font-semibold">Étape {currentStep}</p>
-          </div>
-          <h2 className="text-4xl font-bold text-white">{stepTitles[currentStep - 1]}</h2>
-        </div>
-      </div>
-
-      {/* Form */}
-      <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
-        <div className="h-full overflow-y-auto">
-          <Form action={formAction} id="shared-ride-form" className="h-full">
-            <Suspense>
-              <SharedRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
-            </Suspense>
-
-            <SharedRideStep2 currentStep={currentStep} />
-
-            <RideStep3 currentStep={currentStep} />
-
-            <RideStep4 currentStep={currentStep} onValidation={setStep4Valid} />
-
-            <Summary currentStep={currentStep} onModify={handleModify} rideType="shared" />
-
-            <RideStep6 currentStep={currentStep} formId="shared-ride-form" />
-
-            {currentStep < 6 && (
-              <div className="w-full text-center p-16 flex gap-4 justify-center">
-                <Button
-                  onClick={handleNextClick}
-                  disabled={(currentStep === 1 && !step1Valid) || (currentStep === 4 && !step4Valid)}
-                  className={currentStep === 5 ? "btn-secondary" : "btn-primary"}
-                >
-                  {currentStep === 5 ? "Confirmer et payer" : "Suivant"}
-                </Button>
-              </div>
-            )}
-          </Form>
-        </div>
-      </div>
-    </div>
+    <Suspense fallback={<div>Chargement...</div>}>
+      <SharedRideClient productPromise={productPromise} />
+    </Suspense>
   );
 }

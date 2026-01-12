@@ -2,18 +2,12 @@ import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Field, Label 
 import { MapPinIcon } from "@heroicons/react/24/solid";
 import { useMemo, useState } from "react";
 
-// ⏱️ Temporary, waiting for database usage
-interface Place {
-  id: number;
-  name: string;
-}
-
 interface LocationComboboxProps {
   label: string;
   value: string | null;
   name: string;
   placeholder: string;
-  places: Place[];
+  places: string[];
   onChange: (value: string | null) => void;
 }
 
@@ -21,7 +15,7 @@ export default function LocationCombobox({ label, value, name, placeholder, plac
   const [query, setQuery] = useState("");
 
   const filteredPlaces = useMemo(() => {
-    return query === "" ? places : places.filter((place) => place.name.toLowerCase().includes(query.toLowerCase()));
+    return query === "" ? places : places.filter((place) => place.toLowerCase().includes(query.toLowerCase()));
   }, [query, places]);
 
   return (
@@ -39,15 +33,15 @@ export default function LocationCombobox({ label, value, name, placeholder, plac
           />
           <ComboboxOptions
             anchor="bottom"
-            className="z-10 w-[var(--input-width)] overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible"
+            className="z-10 w-(--input-width)@ overflow-auto text-3xl text-zinc-900 bg-white border border-zinc-300 rounded-2xl shadow-lg empty:invisible"
           >
             {filteredPlaces.map((place) => (
               <ComboboxOption
-                key={place.id}
-                value={place.name}
+                key={place}
+                value={place}
                 className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100"
               >
-                {place.name}
+                {place}
               </ComboboxOption>
             ))}
           </ComboboxOptions>

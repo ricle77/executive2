@@ -3,18 +3,19 @@
 import { Field, Input, Label, Radio, RadioGroup, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { BriefcaseIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
-import { allPlaces } from "@/lib/definitions";
+import { allPlaces, type RideStep } from "@/lib/definitions";
 
-interface ClassicRideStep1Props {
-  currentStep: number;
+interface ClassicRideStepCourseProps {
+  currentStep: RideStep;
   onValidation?: (isValid: boolean) => void;
 }
 
 const DEFAULT_DEPARTURE = "Borne 1";
 
-export default function ClassicRideStep1({ currentStep, onValidation }: ClassicRideStep1Props) {
+export default function ClassicRideStepCourse({ currentStep, onValidation }: Readonly<ClassicRideStepCourseProps>) {
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
@@ -95,7 +96,7 @@ export default function ClassicRideStep1({ currentStep, onValidation }: ClassicR
   }, [validateStep]);
 
   return (
-    <div className={currentStep === 1 ? "" : "hidden"}>
+    <div className={currentStep === "course" ? "" : "hidden"}>
       {/* Tabs navigation */}
       <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">

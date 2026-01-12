@@ -1,12 +1,13 @@
 import { FaceSmileIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useMemo, useState } from "react";
 import Counter from "@/components/Counter";
+import type { RideStep } from "@/lib/definitions";
 
-interface RideStep3Props {
-  currentStep: number;
+interface RideStepOptionsProps {
+  currentStep: RideStep;
 }
 
-export default function RideStep3({ currentStep }: RideStep3Props) {
+export default function RideStepOptions({ currentStep }: Readonly<RideStepOptionsProps>) {
   const [childSeatsCount, setChildSeatsCount] = useState<number>(0);
   const [boosterSeatsCount, setBoosterSeatsCount] = useState<number>(0);
 
@@ -47,7 +48,7 @@ export default function RideStep3({ currentStep }: RideStep3Props) {
   }, []);
 
   return (
-    <div className={currentStep === 3 ? "" : "hidden"}>
+    <div className={currentStep === "options" ? "" : "hidden"}>
       <div className="flex flex-col px-16 pt-16 gap-16">
         <div className="flex flex-col gap-4">
           <Counter

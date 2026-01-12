@@ -10,10 +10,10 @@ import {
 import Image from "next/image";
 import { useCallback } from "react";
 
-import { vehiclesConfig } from "@/lib/definitions";
+import { type RideStep, vehiclesConfig } from "@/lib/definitions";
 
-interface SummaryProps {
-  currentStep: number;
+interface RideStepSummaryProps {
+  currentStep: RideStep;
   onModify: () => void;
   rideType?: "shared" | "classic";
   vehicles?: any[];
@@ -34,10 +34,10 @@ const formatDateTime = (dateTimeString: string) => {
   });
 };
 
-export default function Summary({ currentStep, onModify, rideType, vehicles = [] }: SummaryProps) {
+export default function RideStepSummary({ currentStep, onModify, rideType, vehicles = [] }: Readonly<RideStepSummaryProps>) {
   // Function to get ride information
   const getRideInfo = useCallback(() => {
-    if (currentStep !== 5 || typeof window === "undefined") return null;
+    if (currentStep !== "summary" || typeof window === "undefined") return null;
 
     const departInput = document.querySelector('input[name="depart"]') as HTMLInputElement;
     const destinationInput = document.querySelector('input[name="destination"]') as HTMLInputElement;
@@ -55,7 +55,7 @@ export default function Summary({ currentStep, onModify, rideType, vehicles = []
   // Function to get selected vehicle
   // ⚠️ Should have used useCallback here?
   const getSelectedVehicle = () => {
-    if (currentStep !== 5 || typeof window === "undefined") return null;
+    if (currentStep !== "summary" || typeof window === "undefined") return null;
 
     if (rideType === "shared") {
       return {
@@ -81,7 +81,7 @@ export default function Summary({ currentStep, onModify, rideType, vehicles = []
     typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
 
   return (
-    <div className={currentStep === 5 ? "flex flex-col" : "hidden"}>
+    <div className={currentStep === "summary" ? "flex flex-col" : "hidden"}>
       <div className="flex flex-col p-16 gap-8">
         {selectedVehicle ? (
           <div>

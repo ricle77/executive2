@@ -7,29 +7,20 @@ import { useRouter } from "next/navigation";
 import { type Usable, use, useActionState, useCallback, useState } from "react";
 
 import ProgressBar from "@/components/ProgressBar";
-import RideStep3 from "@/components/rideOrder/RideStep3";
-import RideStep4 from "@/components/rideOrder/RideStep4";
-import RideStep6 from "@/components/rideOrder/RideStep6";
-import Summary from "@/components/Summary";
-import { vehiclesConfig } from "@/lib/definitions";
+import { getStepNumber, CLASSIC_RIDE_STEPS, STEP_TITLES, type RideStep, vehiclesConfig } from "@/lib/definitions";
 import { rideOrderAction } from "../../utils/rideOrder/action";
-import ClassicRideStep1 from "./ClassicRideStep1";
-import ClassicRideStep2 from "./ClassicRideStep2";
+import RideStepOptions from "@/components/rideOrder/RideStepOptions";
+import RideStepInfo from "@/components/rideOrder/RideStepInfo";
+import RideStepSummary from "@/components/rideOrder/RideStepSummary";
+import RideStepPayment from "@/components/rideOrder/RideStepPayment";
+import ClassicRideStepCourse from "./ClassicRideStepCourse";
+import ClassicRideStepVehicle from "./ClassicRideStepVehicle";
 
 type ClassicRideClientProps = {
   vehiclesPromise: Usable<any>;
 };
 
-const stepTitles = [
-  "On vous emmène où aujourd'hui ?",
-  "Quel véhicule vous convient le mieux ?",
-  "Des options supplémentaires ?",
-  "Entrez vos informations",
-  "Vérifiez votre commande",
-  "Choisissez votre méthode de paiement",
-];
-
-export default function ClassicRidePage({ vehiclesPromise }: ClassicRideClientProps) {
+export default function ClassicRideClient({ vehiclesPromise }: Readonly<ClassicRideClientProps>) {
   const result = use(vehiclesPromise);
   const apiVehicles = result.error ? [] : result.data;
 
@@ -45,47 +36,58 @@ export default function ClassicRidePage({ vehiclesPromise }: ClassicRideClientPr
   console.log("Véhicules finaux:", vehicles);
 
   // Form navigation states
-  const [currentStep, setCurrentStep] = useState<number>(1);
+  const [currentStep, setCurrentStep] = useState<RideStep>("course");
   const router = useRouter();
 
   //Form validation states
-  const [step1Valid, setStep1Valid] = useState<boolean>(false);
-  const [step2Valid, setStep2Valid] = useState<boolean>(false);
-  const [step4Valid, setStep4Valid] = useState<boolean>(false);
+  const [stepCourseValid, setStepCourseValid] = useState<boolean>(false);
+  const [stepVehicleValid, setStepVehicleValid] = useState<boolean>(false);
+  const [stepInfoValid, setStepInfoValid] = useState<boolean>(false);
 
   // Form action state
   const [_message, formAction, _pending] = useActionState(rideOrderAction, null);
 
   // Form navigation functions
   const handleNextClick = useCallback(() => {
-    if (currentStep === 1 && !step1Valid) {
+    if (currentStep === "course" && !stepCourseValid) {
       return;
     }
-    setCurrentStep((prevStep) => prevStep + 1);
-  }, [currentStep, step1Valid]);
+
+    if (currentStep === "course") setCurrentStep("vehicle");
+    else if (currentStep === "vehicle") setCurrentStep("options");
+    else if (currentStep === "options") setCurrentStep("info");
+    else if (currentStep === "info") setCurrentStep("summary");
+    else if (currentStep === "summary") setCurrentStep("payment");
+  }, [currentStep, stepCourseValid]);
 
   const handleBackClick = useCallback(() => {
-    if (currentStep === 1) {
+    if (currentStep === "course") {
       router.back();
-    } else {
-      setCurrentStep((prevStep) => prevStep - 1);
+    } else if (currentStep === "vehicle") {
+      setCurrentStep("course");
+    } else if (currentStep === "options") {
+      setCurrentStep("vehicle");
+    } else if (currentStep === "info") {
+      setCurrentStep("options");
+    } else if (currentStep === "summary") {
+      setCurrentStep("info");
+    } else if (currentStep === "payment") {
+      setCurrentStep("summary");
     }
   }, [currentStep, router]);
 
-  // Summary functions
-  const _handleSummary = useCallback(() => {
-    setCurrentStep(6);
-  }, []);
-
   const handleModify = useCallback(() => {
-    setCurrentStep(1);
+    setCurrentStep("course");
   }, []);
 
   return (
     <div className="flex flex-col h-full bg-zinc-900">
       {/* Progress bar + titles */}
       <div className="h-1/3 flex flex-col justify-center gap-16 px-16 pt-28">
-        <ProgressBar currentStep={currentStep} />
+        <ProgressBar
+          currentStep={getStepNumber(CLASSIC_RIDE_STEPS, currentStep)}
+          totalSteps={CLASSIC_RIDE_STEPS.length}
+        />
 
         {/* Step + title */}
         <div className="flex flex-col gap-8">
@@ -95,9 +97,9 @@ export default function ClassicRidePage({ vehiclesPromise }: ClassicRideClientPr
               <ArrowLeftIcon className="w-12 text-[#DBAE06]" />
             </button>
 
-            <p className="text-3xl font-semibold">Étape {currentStep}</p>
+            <p className="text-3xl font-semibold">Étape {getStepNumber(CLASSIC_RIDE_STEPS, currentStep)}</p>
           </div>
-          <h2 className="text-4xl font-bold text-white">{stepTitles[currentStep - 1]}</h2>
+          <h2 className="text-4xl font-bold text-white">{STEP_TITLES[currentStep]}</h2>
         </div>
       </div>
 
@@ -105,30 +107,30 @@ export default function ClassicRidePage({ vehiclesPromise }: ClassicRideClientPr
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
           <Form action={formAction} id="classic-ride-form" className="h-full">
-            <ClassicRideStep1 currentStep={currentStep} onValidation={setStep1Valid} />
+            <ClassicRideStepCourse currentStep={currentStep} onValidation={setStepCourseValid} />
 
-            <ClassicRideStep2 currentStep={currentStep} onValidation={setStep2Valid} vehicles={vehicles} />
+            <ClassicRideStepVehicle currentStep={currentStep} onValidation={setStepVehicleValid} vehicles={vehicles} />
 
-            <RideStep3 currentStep={currentStep} />
+            <RideStepOptions currentStep={currentStep} />
 
-            <RideStep4 currentStep={currentStep} onValidation={setStep4Valid} />
+            <RideStepInfo currentStep={currentStep} onValidation={setStepInfoValid} />
 
-            <Summary currentStep={currentStep} onModify={handleModify} rideType="classic" vehicles={vehicles} />
+            <RideStepSummary currentStep={currentStep} onModify={handleModify} rideType="classic" vehicles={vehicles} />
 
-            <RideStep6 currentStep={currentStep} formId="classic-ride-form" />
+            <RideStepPayment currentStep={currentStep} formId="classic-ride-form" />
 
-            {currentStep < 6 && (
+            {currentStep !== "payment" && (
               <div className="w-full text-center p-16 flex gap-4 justify-center">
                 <Button
                   onClick={handleNextClick}
                   disabled={
-                    (currentStep === 1 && !step1Valid) ||
-                    (currentStep === 2 && !step2Valid) ||
-                    (currentStep === 4 && !step4Valid)
+                    (currentStep === "course" && !stepCourseValid) ||
+                    (currentStep === "vehicle" && !stepVehicleValid) ||
+                    (currentStep === "info" && !stepInfoValid)
                   }
-                  className={currentStep === 5 ? "btn-secondary" : "btn-primary"}
+                  className={currentStep === "summary" ? "btn-secondary" : "btn-primary"}
                 >
-                  {currentStep === 5 ? "Confirmer et payer" : "Suivant"}
+                  {currentStep === "summary" ? "Confirmer et payer" : "Suivant"}
                 </Button>
               </div>
             )}

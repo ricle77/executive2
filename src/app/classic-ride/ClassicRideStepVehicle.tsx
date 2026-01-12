@@ -5,13 +5,15 @@ import { BriefcaseIcon, CheckCircleIcon, UsersIcon } from "@heroicons/react/24/s
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-interface ClassicRideStep2Props {
-  currentStep: number;
+import type { RideStep } from "@/lib/definitions";
+
+interface ClassicRideStepVehicleProps {
+  currentStep: RideStep;
   onValidation?: (isValid: boolean) => void;
   vehicles: any[];
 }
 
-export default function ClassicRideStep2({ currentStep, onValidation, vehicles }: ClassicRideStep2Props) {
+export default function ClassicRideStepVehicle({ currentStep, onValidation, vehicles }: Readonly<ClassicRideStepVehicleProps>) {
   const [selectedVehicle, setSelectedVehicle] = useState<string>("");
 
   // ⚠️ Is there a better solution than currentStep in dependancy? Might need a rework here:
@@ -52,7 +54,7 @@ export default function ClassicRideStep2({ currentStep, onValidation, vehicles }
   }, [validateStep]);
 
   return (
-    <div className={currentStep === 2 ? "" : "hidden"}>
+    <div className={currentStep === "vehicle" ? "" : "hidden"}>
       {/* Hidden input for selected vehicle */}
       <input type="hidden" name="selected_vehicle" id="selected_vehicle" value={selectedVehicle} />
 

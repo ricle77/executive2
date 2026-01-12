@@ -1,20 +1,22 @@
 import { CreditCardIcon, DevicePhoneMobileIcon } from "@heroicons/react/24/solid";
+
 import CardPayment from "@/components/CardPayment";
 import Modal from "@/components/Modal";
+import type { RideStep } from "@/lib/definitions";
 
-interface RideStep6Props {
-  currentStep: number;
+interface RideStepPaymentProps {
+  currentStep: RideStep;
   formId: string;
 }
 
-export default function RideStep6({ currentStep, formId }: RideStep6Props) {
+export default function RideStepPayment({ currentStep, formId }: Readonly<RideStepPaymentProps>) {
   return (
-    <div className={currentStep === 6 ? "h-full" : "hidden"}>
+    <div className={currentStep === "payment" ? "h-full" : "hidden"}>
       <div className="h-full flex flex-col items-center justify-center px-16 pt-16 gap-16">
         <Modal
           button={
             <div className="w-full flex items-center px-16 py-20 gap-20 bg-zinc-50 rounded-3xl border border-zinc-300 active:bg-zinc-100 active:border-zinc-500">
-              <div className="p-7 bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-full">
+              <div className="p-7 bg-linear-to-br from-[#FFD700] to-[#B8860B] rounded-full">
                 <CreditCardIcon className="w-24 text-zinc-900" />
               </div>
               <div>

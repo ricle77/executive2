@@ -1,20 +1,26 @@
 "use client";
 
-import { Field, Input, Label, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { Field, Input, Label, Radio, RadioGroup, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { BriefcaseIcon, CalendarDaysIcon, InformationCircleIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
-import { allPlaces, hotels, hotelsStations } from "@/lib/definitions";
+import { SHARED_RIDE_TIME_SLOTS, type RideStep } from "@/lib/definitions";
+import type { Product } from "./SharedRideClient";
 import TripDirectionSelector from "./TripDirectionSelector";
 
-interface SharedRideStep1Props {
-  currentStep: number;
+interface SharedRideStepCourseProps {
+  currentStep: RideStep;
   onValidation?: (isValid: boolean) => void;
+  groupedProducts: Partial<Record<string, Product[]>>;
 }
 
-export default function SharedRideStep1({ currentStep, onValidation }: Readonly<SharedRideStep1Props>) {
+export default function SharedRideStepCourse({
+  currentStep,
+  onValidation,
+  groupedProducts,
+}: Readonly<SharedRideStepCourseProps>) {
   // Selected tab state
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
@@ -23,9 +29,15 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
   const [selectedDirection, setSelectedDirection] = useState<string | null>("hotel-to-station");
 
-  // Dates refs
+  // Departure and destinations extracted from grouped products
+  const departureLocations = Object.keys(groupedProducts);
+  const destinationLocations = groupedProducts[selectedDepart || departureLocations[0]] || [];
+  const destinationNames = destinationLocations.map((dest) => dest.arrivee);
+
+  // Dates refs and time slots state
   const dateTimeRef = useRef<HTMLInputElement>(null);
   const dateTimeReturnRef = useRef<HTMLInputElement>(null);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
 
   // Passengers & luggages buttons states
   const [passengersCount, setPassengersCount] = useState<number>(1);
@@ -99,27 +111,28 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
   const validateStep = useCallback(() => {
     const dateValue = dateTimeRef.current?.value || "";
     const hasDate = dateValue.trim() !== "";
+    const hasTimeSlot = selectedTimeSlot !== null;
     const { depart, destination } = getRouteInfo();
     const hasValidRoute = depart !== null && destination !== null;
 
     if (selectedIndex === 0) {
-      const isValid = hasValidRoute && hasDate;
+      const isValid = hasValidRoute && hasDate && hasTimeSlot;
       if (onValidation) onValidation(isValid);
     } else {
       const dateReturnValue = dateTimeReturnRef.current?.value || "";
       const hasReturnDate = dateReturnValue.trim() !== "";
       const hasValidDates = hasDate && hasReturnDate && new Date(dateReturnValue) > new Date(dateValue);
-      const isValid = hasValidRoute && hasValidDates && selectedDirection !== null;
+      const isValid = hasValidRoute && hasValidDates && hasTimeSlot && selectedDirection !== null;
       if (onValidation) onValidation(isValid);
     }
-  }, [selectedIndex, getRouteInfo, selectedDirection, onValidation]);
+  }, [selectedIndex, selectedTimeSlot, getRouteInfo, selectedDirection, onValidation]);
 
   useEffect(() => {
     validateStep();
   }, [validateStep]);
 
   return (
-    <div className={currentStep === 1 ? "" : "hidden"}>
+    <div className={currentStep === "course" ? "" : "hidden"}>
       {/* Tabs navigation */}
       <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
@@ -138,7 +151,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
             {/* Depart field */}
             <LocationCombobox
               label="Départ"
-              places={hotelsStations}
+              places={departureLocations}
               value={selectedDepart}
               name="depart"
               placeholder="Rechercher un point de départ..."
@@ -148,7 +161,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
             {/* Destination field */}
             <LocationCombobox
               label="Destination"
-              places={allPlaces}
+              places={destinationNames}
               value={selectedDestination}
               name="destination"
               placeholder="Rechercher une destination..."
@@ -184,6 +197,22 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
                   className="flex-1 text-3xl outline-none"
                 />
               </div>
+            </Field>
+
+            {/* Time slot field */}
+            <Field className="form-field">
+              <Label className="form-label">Heure de départ</Label>
+              <RadioGroup value={selectedTimeSlot} onChange={setSelectedTimeSlot} className="grid grid-cols-3 gap-4">
+                {SHARED_RIDE_TIME_SLOTS.map((timeSlot) => (
+                  <Radio
+                    key={timeSlot}
+                    value={timeSlot}
+                    className="group flex items-center justify-center px-6 py-4 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  >
+                    <span className="text-3xl font-medium text-zinc-900">{timeSlot}</span>
+                  </Radio>
+                ))}
+              </RadioGroup>
             </Field>
 
             {/* Passengers field */}
@@ -223,7 +252,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
             {/* Hotel selection */}
             <LocationCombobox
               label="Sélectionnez votre hôtel"
-              places={hotels}
+              places={departureLocations}
               value={selectedDepart}
               name="hotel"
               placeholder="Rechercher un hôtel..."
@@ -245,6 +274,22 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
                   className="flex-1 text-3xl outline-none"
                 />
               </div>
+            </Field>
+
+            {/* Time slot field */}
+            <Field className="form-field">
+              <Label className="form-label">Heure de départ</Label>
+              <RadioGroup value={selectedTimeSlot} onChange={setSelectedTimeSlot} className="grid grid-cols-3 gap-4">
+                {SHARED_RIDE_TIME_SLOTS.map((timeSlot) => (
+                  <Radio
+                    key={timeSlot}
+                    value={timeSlot}
+                    className="group flex items-center justify-center px-6 py-4 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  >
+                    <span className="text-3xl font-medium text-zinc-900">{timeSlot}</span>
+                  </Radio>
+                ))}
+              </RadioGroup>
             </Field>
 
             {/* Date time return field */}
@@ -296,6 +341,7 @@ export default function SharedRideStep1({ currentStep, onValidation }: Readonly<
         {/* Hidden inputs for depart & destination */}
         <input type="hidden" name="depart" value={getRouteInfo().depart || ""} />
         <input type="hidden" name="destination" value={getRouteInfo().destination || ""} />
+        <input type="hidden" name="time_slot" value={selectedTimeSlot || ""} />
       </TabGroup>
     </div>
   );

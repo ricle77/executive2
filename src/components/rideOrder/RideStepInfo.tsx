@@ -1,12 +1,14 @@
 import { Field, Input, Label } from "@headlessui/react";
 import { useCallback } from "react";
 
-interface RideStep4Props {
-  currentStep: number;
+import type { RideStep } from "@/lib/definitions";
+
+interface RideStepInfoProps {
+  currentStep: RideStep;
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function RideStep4({ currentStep, onValidation }: RideStep4Props) {
+export default function RideStepInfo({ currentStep, onValidation }: Readonly<RideStepInfoProps>) {
   // Validation of the step
   const validateStep = useCallback(() => {
     if (typeof window === "undefined") {
@@ -26,7 +28,7 @@ export default function RideStep4({ currentStep, onValidation }: RideStep4Props)
   }, [onValidation]);
 
   return (
-    <div className={currentStep === 4 ? "" : "hidden"}>
+    <div className={currentStep === "info" ? "" : "hidden"}>
       <div className="flex flex-col px-16 pt-16 gap-12">
         <Field className="form-field">
           <Label className="form-label">Nom</Label>

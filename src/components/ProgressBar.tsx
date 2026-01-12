@@ -1,5 +1,6 @@
 interface ProgressBarProps {
   currentStep: number;
+  totalSteps: number;
 }
 
 interface Step {
@@ -43,8 +44,8 @@ function ConnectionLine() {
   return <div className="flex-1 h-1 bg-white mx-4"></div>;
 }
 
-export default function ProgressBar({ currentStep }: ProgressBarProps) {
-  const steps = generateSteps(currentStep);
+export default function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
+  const steps = generateSteps(currentStep, totalSteps);
   return (
     <div className="w-full flex items-center">
       {steps.map((step) => (
