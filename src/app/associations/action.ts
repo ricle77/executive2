@@ -46,7 +46,7 @@ export async function associationAction(_prevState: any, formData: FormData) {
   if (userError) {
     console.error(userError);
 
-    return { 
+    return {
       success: false,
       message: userError.message,
     };
@@ -64,20 +64,43 @@ export async function associationAction(_prevState: any, formData: FormData) {
   }
 
   const sumupClient = new SumUp({ apiKey: SUMUP_API_KEY });
-  const pairingResult = await sumupClient.readers.create(SUMUP_MERCHANT_CODE, {
+  const {success, data, message} = await sumupClient.readers.create(SUMUP_MERCHANT_CODE, {
     pairing_code: validatedData.data.tpe_code,
     name: validatedData.data.email,
+  }).then((response: unknown) => {
+    console.log(response);
+    return {
+      success: true,
+      message: "Pairing réussi.",
+      data: response,
+    };
+  }).catch((error: unknown) => {
+    console.error(error);
+    
+    return {
+      success: false,
+      message: "Le code du TPE est invalide. Veuillez réessayer.",
+      data: null,
+    };
   });
 
+  if(success === false) {
+    return {
+      success: false,
+      message: message,
+      data: null,
+    };
+  }
+
   // TODO : Traiter erreurs API
-  
+
 
   // Upsert association into the database
   // pairingResult.id est l'id du TPE retourné par l'API SUMUP.
   const { error } = await supabase
     .from("tpe_associations")
     .upsert(
-      { user_id: userData.id, tpe_code: pairingResult.id, updated_at: new Date().toISOString() },
+      { user_id: userData.id, tpe_code: data.id, updated_at: new Date().toISOString() },
       { onConflict: "user_id" }
     );
 
