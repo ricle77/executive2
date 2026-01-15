@@ -25,7 +25,10 @@ export default function ClassicRideClient({ vehiclesPromise }: Readonly<ClassicR
   const apiVehicles = result.error ? [] : result.data;
 
   const vehicles = apiVehicles
-    .filter((vehicle: any) => vehiclesConfig[vehicle.libelle as keyof typeof vehiclesConfig])
+    .filter(
+      (vehicle: any) =>
+        vehiclesConfig[vehicle.libelle as keyof typeof vehiclesConfig] && vehicle.libelle !== "NAVETTE PARTAGÉE"
+    )
     .map((vehicle: any) => ({
       id_typeVh: vehicle.id_typeVh,
       name: vehicle.libelle,
