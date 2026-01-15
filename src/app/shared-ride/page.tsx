@@ -5,10 +5,11 @@ import SharedRideClient from "./SharedRideClient";
 
 export default async function SharedRidePage() {
   const productPromise = createLogipaxClient().then((client) => client.get_produit());
+  const vehiclesPromise = createLogipaxClient().then((client) => client.get_typevh());
 
   return (
     <Suspense fallback={<div>Chargement...</div>}>
-      <SharedRideClient productPromise={productPromise} />
+      <SharedRideClient productPromise={productPromise} vehiclesPromise={vehiclesPromise} />
     </Suspense>
   );
 }

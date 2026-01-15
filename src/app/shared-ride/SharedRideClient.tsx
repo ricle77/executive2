@@ -31,12 +31,16 @@ export type Product = {
 
 type SharedRideClientProps = {
   productPromise: Usable<any>;
+  vehiclesPromise: Usable<any>;
 };
 
-export default function SharedRideClient({ productPromise }: Readonly<SharedRideClientProps>) {
+export default function SharedRideClient({ productPromise, vehiclesPromise }: Readonly<SharedRideClientProps>) {
   // Fetch and process products
   const { data, error } = use(productPromise);
   const apiProducts: any[] = error ? [] : data;
+
+  const { data: vehiclesData, error: vehiclesError } = use(vehiclesPromise);
+  const apiVehicles = vehiclesError ? [] : vehiclesData;
 
   // Group products by departure location
   const groupedProducts = useMemo(() => {
@@ -73,6 +77,10 @@ export default function SharedRideClient({ productPromise }: Readonly<SharedRide
     // Group by departure location
     return Object.groupBy(truc, (p) => p.depart);
   }, [apiProducts]);
+
+  // Get shared ride vehicle ID
+  const sharedRideVehicle = apiVehicles.find((v: any) => v.libelle === "NAVETTE PARTAGÉE");
+  const sharedRideVehicleId = sharedRideVehicle?.id_typeVh || null;
 
   // Form navigation states
   const [currentStep, setCurrentStep] = useState<RideStep>("course");
@@ -142,6 +150,9 @@ export default function SharedRideClient({ productPromise }: Readonly<SharedRide
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
           <Form action={formAction} id="shared-ride-form" className="h-full">
+            {/* Hidden input for vehicle type ID */}
+            <input type="hidden" name="id_typeVh" value={sharedRideVehicleId || ""} />
+
             <Suspense>
               <SharedRideStepCourse
                 currentStep={currentStep}
