@@ -68,6 +68,35 @@ export default function SharedRideStepCourse({
     return { depart: null, destination: null };
   }, [selectedIndex, selectedDepart, selectedDestination, selectedDirection]);
 
+  // Function to get the product ID based on selected route
+  const getProductId = useCallback(() => {
+    // One-way rides only
+    if (selectedIndex === 0 && selectedDepart && selectedDestination) {
+      const productsForDeparture = groupedProducts[selectedDepart] || [];
+      const matchingProduct = productsForDeparture.find((product) => product.arrivee === selectedDestination);
+      console.log("Product ID :", matchingProduct?.id_produit);
+      return matchingProduct?.id_produit || null;
+    }
+
+    // Round-trips will be handled later
+    return null;
+  }, [selectedIndex, selectedDepart, selectedDestination, groupedProducts]);
+
+  // Function to format date and time for API
+  const getFormattedDateTime = useCallback(() => {
+    const dateValue = dateTimeRef.current?.value; // Ex: "2025-01-15"
+    const timeValue = selectedTimeSlot; // Ex: "14:00"
+
+    if (!dateValue || !timeValue) return "";
+
+    // Transform "2025-01-15" to "15/01/2025"
+    const [year, month, day] = dateValue.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
+
+    // Combine with time
+    return `${formattedDate} ${timeValue}`; // "15/01/2025 14:00"
+  }, [selectedTimeSlot]);
+
   // Get today's date in YYYY-MM-DD format
   const getTodayDate = useCallback(() => {
     const today = new Date();
@@ -342,6 +371,8 @@ export default function SharedRideStepCourse({
         <input type="hidden" name="depart" value={getRouteInfo().depart || ""} />
         <input type="hidden" name="destination" value={getRouteInfo().destination || ""} />
         <input type="hidden" name="time_slot" value={selectedTimeSlot || ""} />
+        <input type="hidden" name="id_produit" value={getProductId() || ""} />
+        <input type="hidden" name="heure_prevue" value={getFormattedDateTime()} />
       </TabGroup>
     </div>
   );
