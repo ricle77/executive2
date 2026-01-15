@@ -34,7 +34,12 @@ const formatDateTime = (dateTimeString: string) => {
   });
 };
 
-export default function RideStepSummary({ currentStep, onModify, rideType, vehicles = [] }: Readonly<RideStepSummaryProps>) {
+export default function RideStepSummary({
+  currentStep,
+  onModify,
+  rideType,
+  vehicles = [],
+}: Readonly<RideStepSummaryProps>) {
   // Function to get ride information
   const getRideInfo = useCallback(() => {
     if (currentStep !== "summary" || typeof window === "undefined") return null;
@@ -59,9 +64,9 @@ export default function RideStepSummary({ currentStep, onModify, rideType, vehic
 
     if (rideType === "shared") {
       return {
-        name: "VAN",
-        icon: vehiclesConfig.VAN.icon,
-        capacity: vehiclesConfig.VAN.capacity,
+        name: "Navette partagée",
+        icon: vehiclesConfig["NAVETTE PARTAGÉE"].icon,
+        capacity: vehiclesConfig["NAVETTE PARTAGÉE"].capacity,
       };
     }
 
@@ -90,7 +95,7 @@ export default function RideStepSummary({ currentStep, onModify, rideType, vehic
               <Image src={selectedVehicle.icon} width={160} height={160} alt={selectedVehicle.name} />
 
               {/* Vehicle info */}
-              <div className="flex flex-col">
+              <div className="flex flex-col gap-4">
                 <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.name}</span>
 
                 <div className="flex items-center gap-2">
