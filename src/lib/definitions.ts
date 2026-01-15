@@ -38,6 +38,10 @@ export const vehiclesConfig = {
     icon: "/icons/minibus.svg",
     capacity: { passengers: 8, luggage: 6 },
   },
+  "NAVETTE PARTAGÉE": {
+    icon: "/icons/minibus.svg",
+    capacity: { passengers: 8, luggage: 6 },
+  },
 };
 
 /* ****************************************************************************************************************** */
