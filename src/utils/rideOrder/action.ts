@@ -1,56 +1,47 @@
 "use server";
 
-import { redirect } from "next/navigation";
+// import { redirect } from "next/navigation";
 import { rideSchema } from "@/lib/validation-schemas/ride";
-
-function validateForm(formData: FormData) {
-  const { error } = rideSchema.safeParse({
-    // Step 1 - Ride info
-    depart: formData.get("depart"),
-    destination: formData.get("destination"),
-    date_time: formData.get("date_time"),
-    date_time_return: formData.get("date_time_return"),
-    passengers: formData.get("passengers"),
-    luggages: formData.get("luggages"),
-
-    // Step 2 - Vehicle info
-    selected_vehicle: formData.get("selected_vehicle"),
-    selected_seats: formData.get("selected_seats"),
-
-    // Step 3 - Seats info & instructions
-    child_seats: formData.get("child_seats"),
-    booster_seats: formData.get("booster_seats"),
-    instructions: formData.get("instructions"),
-
-    // Step 4 - Client info
-    first_name: formData.get("first_name"),
-    last_name: formData.get("last_name"),
-    email: formData.get("email"),
-    phone: formData.get("phone"),
-
-    // Step 5 - Payment info
-    card_name: formData.get("card_name"),
-    card_number: formData.get("card_number"),
-    card_expiration: formData.get("card_expiration"),
-    card_cvc: formData.get("card_cvc"),
-  });
-
-  if (error) return { success: false, message: error.message };
-  else return { success: true, message: null };
-}
+import { createLogipaxClient } from "../Logipax";
 
 export async function rideOrderAction(_prevState: any, formData: FormData) {
-  console.log("=== DONNÉES REÇUES AU SERVEUR ===");
+  // Validate form data
+  const {
+    data: validatedData,
+    error: validationError,
+    success: validationSuccess,
+  } = rideSchema.safeParse(Object.fromEntries(formData));
 
-  for (const [key, value] of formData.entries()) {
-    console.log(`${key}: ${value}`);
+  if (!validationSuccess) {
+    console.error(validationError);
+    return {
+      success: false,
+      message: validationError.message,
+    };
   }
 
-  console.log("\n=== VALIDATION ===");
-  const validated = validateForm(formData);
+  const logipax = await createLogipaxClient();
+  // @ts-expect-error 🚧 Need to rework type to fit get_rate expected fields
+  const { data: rateData, error: rateError } = await logipax.get_rate({
+    heure_prevue: validatedData.heure_prevue,
+    adresse_pec: validatedData.depart,
+    adresse_dep: validatedData.destination,
+    id_typeVh: validatedData.id_typeVh,
+    id_produit: validatedData.id_produit,
+  });
 
-  if (validated) redirect("/confirmation");
+  if (rateError) {
+    console.error(rateError);
+    return {
+      success: false,
+      message: rateError.message,
+    };
+  }
 
-  // Retourner un message de succès pour l'instant
-  return { success: true, message: "Données reçues avec succès !" };
+  console.log(rateData);
+
+  return {
+    success: true,
+    message: "Commande créée avec succès !",
+  };
 }
