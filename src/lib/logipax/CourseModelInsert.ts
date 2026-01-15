@@ -22,7 +22,7 @@ export const CourseModelInsert = z.object({
   id_typeVh: z.number(),
   id_produit: z.number(),
   id_modreg: z.number().optional(),
-  id_client_utilisateur: z.number(),
+  id_client_utilisateur: z.string(),
   encaissement_chauffeur: z.boolean().optional(),
   noResaClient: z.string().optional(),
   nb_rehausseur: z.number().optional(),
