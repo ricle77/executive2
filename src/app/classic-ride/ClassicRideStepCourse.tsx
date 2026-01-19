@@ -13,7 +13,7 @@ interface ClassicRideStepCourseProps {
   onValidation?: (isValid: boolean) => void;
 }
 
-const DEFAULT_DEPARTURE = "Borne 1";
+const DEFAULT_DEPARTURE = "Chateau Jeanne & The Forest";
 
 export default function ClassicRideStepCourse({ currentStep, onValidation }: Readonly<ClassicRideStepCourseProps>) {
   // Selected tab state
