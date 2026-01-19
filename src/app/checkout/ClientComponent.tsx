@@ -1,17 +1,18 @@
 "use client";
 
-import { use, useEffect, useState, useMemo } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 
-type ClientComponentProps = {
-  dataPromise: Promise<{ success: boolean, message:string, data: unknown }>
-}
-
 type TransactionStatus = "pending" | "success" | "failed";
+
+type ClientComponentProps = {
+  dataPromise: Promise<{ success: boolean; message: string; data: unknown }>;
+};
 
 export default function ClientComponent({ dataPromise }: Readonly<ClientComponentProps>): React.ReactNode {
   const { success, message, data } = use(dataPromise);
 
+  // @ts-expect-error
   const clientTransactionId = data?.client_transaction_id;
 
   const supabase = useMemo(() => createClient(), []);
@@ -39,13 +40,13 @@ export default function ClientComponent({ dataPromise }: Readonly<ClientComponen
         },
         (payload) => {
           console.log("🔔 Événement Realtime reçu:", payload);
-        }
+        },
       )
       .subscribe((subscribeStatus) => {
         console.log("📡 Statut de la souscription:", subscribeStatus);
         if (subscribeStatus === "SUBSCRIBED") {
           console.log("✅ Channel souscrit avec succès");
-        } 
+        }
       });
 
     return () => {
@@ -53,10 +54,13 @@ export default function ClientComponent({ dataPromise }: Readonly<ClientComponen
     };
   }, [clientTransactionId, supabase]);
 
-
-  return <div><h1 className="text-2xl font-bold">
-      {status === "pending" && <p>💳 Paiement en attente...</p>}
-      {status === "success" && <p className="text-green-600">✅ Paiement accepté</p>}
-      {status === "failed" && <p className="text-red-600">❌ Paiement refusé</p>}
-    </h1></div>
+  return (
+    <div>
+      <h1 className="text-2xl font-bold">
+        {status === "pending" && <p>💳 Paiement en attente...</p>}
+        {status === "success" && <p className="text-green-600">✅ Paiement accepté</p>}
+        {status === "failed" && <p className="text-red-600">❌ Paiement refusé</p>}
+      </h1>
+    </div>
+  );
 }

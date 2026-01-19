@@ -1,38 +1,34 @@
 "use server";
 
+import { SumUp } from "@sumup/sdk";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { SumUp } from "@sumup/sdk";
 
 import { createClient } from "@/utils/supabase/server";
 
-// ZOD VALIDATION SCHEMA
+const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
+const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
+
 const associationSchema = z.object({
   email: z.string().min(1, "L'email est invalide"),
   tpe_code: z.string().min(1, "Le code du TPE est requis"),
 });
 
 // SERVER ACTION FUNCTION
-export async function associationAction(_prevState: any, formData: FormData) {
-  const supabase = await createClient();
-
-  // Afficher le user connecté 
-  const { data: { user } } = await supabase.auth.getUser();
-
+export async function associationAction(_prevState: unknown, formData: FormData) {
   // Form data validation
-  const validatedData = associationSchema.safeParse({
-    email: formData.get("email"),
-    tpe_code: formData.get("tpe_code"),
-  });
+  const {
+    data: parseData,
+    error: parseError,
+    success: parseSuccess,
+  } = associationSchema.safeParse(Object.fromEntries(formData));
 
-  if (validatedData.error) {
-    console.error(validatedData.error);
-
-    return {
-      success: false,
-      message: validatedData.error.message,
-    };
+  if (!parseSuccess) {
+    console.error(parseError);
+    return { success: false, data: null, error: parseError.message };
   }
+
+  const supabase = await createClient();
 
   // Get user ID from email
   // Echoue si l'utilisateur n'est pas connecté.
@@ -40,84 +36,53 @@ export async function associationAction(_prevState: any, formData: FormData) {
   const { data: userData, error: userError } = await supabase
     .from("users")
     .select("id")
-    .eq("email", validatedData.data.email)
+    .eq("email", parseData.email)
     .single();
 
   if (userError) {
     console.error(userError);
-
-    return {
-      success: false,
-      message: userError.message,
-    };
+    return { success: false, data: null, error: userError.message };
   }
 
   // Call SUMUP API to pair TPE
-  const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
-  const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
-
   if (!SUMUP_API_KEY || !SUMUP_MERCHANT_CODE) {
-    return {
-      success: false,
-      message: "Configuration SumUp manquante. Veuillez contacter l'administrateur.",
-    };
+    console.error(new Error("Configuration SumUp manquante. Veuillez contacter l'administrateur."));
+    return { success: false, data: null, error: "Configuration SumUp manquante. Veuillez contacter l'administrateur." };
   }
 
   const sumupClient = new SumUp({ apiKey: SUMUP_API_KEY });
-  const {success, data, message} = await sumupClient.readers.create(SUMUP_MERCHANT_CODE, {
-    pairing_code: validatedData.data.tpe_code,
-    name: validatedData.data.email,
-  }).then((response: unknown) => {
-    console.log(response);
-    return {
-      success: true,
-      message: "Pairing réussi.",
-      data: response,
-    };
-  }).catch((error: unknown) => {
-    console.error(error);
-    
-    return {
-      success: false,
-      message: "Le code du TPE est invalide. Veuillez réessayer.",
-      data: null,
-    };
-  });
 
-  if(success === false) {
-    return {
-      success: false,
-      message: message,
-      data: null,
-    };
+  const {
+    success: sumupSuccess,
+    data: sumupData,
+    error: sumupError,
+  } = await sumupClient.readers
+    .create(SUMUP_MERCHANT_CODE, { name: parseData.email, pairing_code: parseData.tpe_code })
+    .then((reader: SumUp.Readers.Reader) => {
+      console.log(reader);
+      return { success: true, data: reader, error: null };
+    })
+    .catch(({ error }: Readonly<{ error: SumUp.Readers.Problem }>) => {
+      console.log(error);
+      return { success: false, data: null, error: "Le code du TPE est invalide. Veuillez réessayer." };
+    });
+
+  if (sumupSuccess === false) {
+    console.error(sumupError);
+    return { success: false, data: null, error: sumupError };
   }
-
-  // TODO : Traiter erreurs API
-
 
   // Upsert association into the database
   // pairingResult.id est l'id du TPE retourné par l'API SUMUP.
-  const { error } = await supabase
-    .from("tpe_associations")
-    .upsert(
-      { user_id: userData.id, tpe_code: data.id, updated_at: new Date().toISOString() },
-      { onConflict: "user_id" }
-    );
+  const { error } = await supabase.from("tpe_associations").upsert({ user_id: userData.id, tpe_code: sumupData?.id });
 
   if (error) {
     console.error(error);
-
-    return {
-      success: false,
-      message: error.message,
-    };
+    return { success: false, data: null, error: error.message };
   }
 
   revalidatePath("/association");
   revalidatePath("/logs");
 
-  return {
-    success: true,
-    message: "Association réussie.",
-  };
+  return { success: true, data: "Association réussie.", error: null };
 }

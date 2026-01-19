@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import Counter from "@/components/Counter";
 import LocationCombobox from "@/components/LocationCombobox";
-import { SHARED_RIDE_TIME_SLOTS, type RideStep } from "@/lib/definitions";
+import { type RideStep, SHARED_RIDE_TIME_SLOTS } from "@/lib/definitions";
 import type { Product } from "./SharedRideClient";
 import TripDirectionSelector from "./TripDirectionSelector";
 
@@ -106,19 +106,19 @@ export default function SharedRideStepCourse({
   // Passengers & luggages count functions
   const incrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount
+      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount,
     );
   }, []);
 
   const decrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount
+      prevPassengersCount > 1 ? prevPassengersCount - 1 : prevPassengersCount,
     );
   }, []);
 
   const incrementLuggages = useCallback(() => {
     setLuggagesCount(
-      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount) // ⚠️ À voir pour les bagages bonus
+      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount), // ⚠️ À voir pour les bagages bonus
     );
   }, [passengersCount]);
 

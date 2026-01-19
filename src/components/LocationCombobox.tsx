@@ -7,7 +7,7 @@ interface LocationComboboxProps {
   value: string | null;
   name: string;
   placeholder: string;
-  places: string[];
+  places: { id: number; name: string }[] | string[];
   onChange: (value: string | null) => void;
 }
 
@@ -15,7 +15,10 @@ export default function LocationCombobox({ label, value, name, placeholder, plac
   const [query, setQuery] = useState("");
 
   const filteredPlaces = useMemo(() => {
-    return query === "" ? places : places.filter((place) => place.toLowerCase().includes(query.toLowerCase()));
+    if (typeof places[0] === "string") return []; // 🚧
+
+    // @ts-expect-error 🚧
+    return query === "" ? places : places.filter((place) => place.name.toLowerCase().includes(query.toLowerCase()));
   }, [query, places]);
 
   return (
@@ -37,11 +40,11 @@ export default function LocationCombobox({ label, value, name, placeholder, plac
           >
             {filteredPlaces.map((place) => (
               <ComboboxOption
-                key={place}
+                key={crypto.randomUUID()}
                 value={place}
                 className="relative pl-8 py-4 text-zinc-700 data-focus:bg-zinc-100"
               >
-                {place}
+                {/* 🚧 {place} */} 🚧
               </ComboboxOption>
             ))}
           </ComboboxOptions>

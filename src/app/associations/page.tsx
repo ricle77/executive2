@@ -29,7 +29,7 @@ export default function AssociationsPage() {
                   message.success ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                 }`}
               >
-                {message.message}
+                {message.error}
               </div>
             )}
 
@@ -89,7 +89,7 @@ export default function AssociationsPage() {
                   message.success ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                 }`}
               >
-                {message.message}
+                {message.error}
               </div>
             )}
 
@@ -110,7 +110,11 @@ export default function AssociationsPage() {
             </Field>
 
             {/* Submit button */}
-            <Button type="submit" className="btn-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled={pending}>
+            <Button
+              type="submit"
+              className="btn-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={pending}
+            >
               {pending ? "Association en cours..." : "Associer"}
             </Button>
           </Form>
