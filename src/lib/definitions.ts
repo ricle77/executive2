@@ -28,15 +28,15 @@ export const SHARED_RIDE_TIME_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:0
 export const vehiclesConfig = {
   BERLINE: {
     icon: "/icons/berline.svg",
-    capacity: { passengers: 4, luggage: 2 },
-  },
-  MINIVAN: {
-    icon: "/icons/monospace.svg",
-    capacity: { passengers: 6, luggage: 4 },
+    capacity: { passengers: 3, luggage: 3 },
   },
   VAN: {
     icon: "/icons/minibus.svg",
-    capacity: { passengers: 8, luggage: 6 },
+    capacity: { passengers: 5, luggage: 5 },
+  },
+  MINIVAN: {
+    icon: "/icons/monospace.svg",
+    capacity: { passengers: 7, luggage: 7 },
   },
   "NAVETTE PARTAGÉE": {
     icon: "/icons/minibus.svg",
