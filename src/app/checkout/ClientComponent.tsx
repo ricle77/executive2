@@ -18,9 +18,41 @@ export default function ClientComponent({ dataPromise }: Readonly<ClientComponen
 
   useEffect(() => {
     const channel = supabase
-      .channel("transactions-tructruc", { config: { private: true } })
+      .channel(`transactions-${data.sumup_transaction_id}`, { config: { private: true } })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "transactions" }, (response) => {
-        console.log(response);
+
+        // Dans chaque vérification, on retourne un Result + log error ?
+
+        const eventType = response.eventType;
+        if(eventType !== "UPDATE") {
+          return;
+        }
+
+        const { status, sumup_transaction_id } = response.new;
+
+        if(!sumup_transaction_id) {
+          return;
+        }
+
+        if(sumup_transaction_id !== data.client_transaction_id) {
+          return;
+        }
+
+        switch(status) {
+          case "PENDING":
+            setStatus("pending");
+            break;
+          case "SUCCESS":
+            setStatus("success");
+            break;
+          case "FAILED":
+            setStatus("failed");
+            break;
+          default:
+            console.error("Statut inconnu:", status); // Est-ce qu'on retourne un Result + log error ?
+            break;
+        }
+
       })
       .subscribe();
 

@@ -90,7 +90,7 @@ async function checkout(readerId: string) {
     return Result({ success: false, data: null, problem: { title: "" } });
   }
 
-  return Result({ success: success, data: transactionData, problem: null });
+  return Result({ success: success, data: data, problem: null });
 }
 
 // SERVER ACTION FUNCTION
