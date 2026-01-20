@@ -18,9 +18,10 @@ export default function ClientComponent({ dataPromise }: Readonly<ClientComponen
 
   useEffect(() => {
     const channel = supabase
-      .channel(`transactions-${data.sumup_transaction_id}`, { config: { private: true } })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "transactions" }, (response) => {
+      .channel(`transactions`, { config: { private: true } })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "transactions", filter: `sumup_transaction_id=eq.${data.client_transaction_id}`}, (response) => {
 
+        console.log(response);
         // Dans chaque vérification, on retourne un Result + log error ?
 
         const eventType = response.eventType;
@@ -29,7 +30,6 @@ export default function ClientComponent({ dataPromise }: Readonly<ClientComponen
         }
 
         const { status, sumup_transaction_id } = response.new;
-
         if(!sumup_transaction_id) {
           return;
         }
