@@ -4,7 +4,7 @@
 import { rideSchema } from "@/lib/validation-schemas/ride";
 import { createLogipaxClient } from "../Logipax";
 
-export async function rideOrderAction(_prevState: any, formData: FormData) {
+export async function rideOrderAction(_: unknown, formData: FormData) {
   // Validate form data
   const {
     data: validatedData,
