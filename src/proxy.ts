@@ -12,10 +12,11 @@ export async function proxy(request: NextRequest) {
   } = await db.auth.getUser();
 
   if (user) {
-    const isAdminRoute = pathname.startsWith("/associations") || pathname.startsWith("/logs") || pathname.startsWith("/logout");
+    const isAdminRoute =
+      pathname.startsWith("/pairing") || pathname.startsWith("/logs") || pathname.startsWith("/logout");
 
     if (!user.email?.startsWith("borne") && !isAdminRoute) {
-      return NextResponse.redirect(new URL("/associations", request.url));
+      return NextResponse.redirect(new URL("/pairing", request.url));
     } else if (user.email?.startsWith("borne") && isAdminRoute) {
       return NextResponse.redirect(new URL("/", request.url));
     }
