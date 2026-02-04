@@ -1,20 +1,19 @@
-import { z } from "zod/mini";
+/* -------------------------------------------------------------------------- */
+/*                                  SUCCESS                                   */
+/* -------------------------------------------------------------------------- */
 
-const schema = z.discriminatedUnion("success", [
-  z.object({
-    success: z.literal(true),
-    data: z.any(),
-    problem: z.null(),
-  }),
-  z.object({
-    success: z.literal(false),
-    data: z.null(),
-    problem: z.any(),
-  }),
-]);
+export type Success<T> = { success: true; data: T; error: null };
 
-export type Result = z.infer<typeof schema>;
+export function Success<T = null>(data: Readonly<T> = null as T): Success<T> {
+  return { success: true, data, error: null };
+}
 
-export function Result(data: any): Result {
-  return schema.parse(data);
+/* -------------------------------------------------------------------------- */
+/*                                  FAILURE                                   */
+/* -------------------------------------------------------------------------- */
+
+export type Failure<E extends Error> = { success: false; data: null; error: E };
+
+export function Failure<E extends Error>(error: Readonly<E>): Failure<E> {
+  return { success: false, data: null, error };
 }

@@ -1,8 +1,26 @@
 export default function LogsPage() {
   const logs = [
-    { username: "User 3", email: "user3@example.com", oldCode: "TPE4", newCode: "TPE1", date: new Date(2026, 0, 5, 14, 30) },
-    { username: "User 2", email: "user2@example.com", oldCode: "TPE2", newCode: "TPE4", date: new Date(2026, 0, 5, 12, 15) },
-    { username: "User 1", email: "user1@example.com", oldCode: "TPE1", newCode: "TPE2", date: new Date(2026, 0, 5, 10, 45) },
+    {
+      username: "User 3",
+      email: "user3@example.com",
+      oldCode: "TPE4",
+      newCode: "TPE1",
+      date: new Date(2026, 0, 5, 14, 30),
+    },
+    {
+      username: "User 2",
+      email: "user2@example.com",
+      oldCode: "TPE2",
+      newCode: "TPE4",
+      date: new Date(2026, 0, 5, 12, 15),
+    },
+    {
+      username: "User 1",
+      email: "user1@example.com",
+      oldCode: "TPE1",
+      newCode: "TPE2",
+      date: new Date(2026, 0, 5, 10, 45),
+    },
   ];
 
   return (
@@ -22,8 +40,8 @@ export default function LogsPage() {
             </thead>
             {/* ⚠️ Don't forget to replace the values of the table with dynamic data */}
             <tbody>
-              {logs.map(({ username, email, oldCode, newCode, date }, index) => (
-                <tr key={index}>
+              {logs.map(({ username, email, oldCode, newCode, date }) => (
+                <tr key={crypto.randomUUID()}>
                   <td className="py-2 px-4 bg-zinc-50 border-t border-zinc-300">
                     <div>{username}</div>
                     <div className="text-sm text-gray-500">{email}</div>
@@ -52,8 +70,8 @@ export default function LogsPage() {
               </tr>
             </thead>
             <tbody>
-              {logs.map(({ username, email, oldCode, newCode, date }, index) => (
-                <tr key={index}>
+              {logs.map(({ username, email, oldCode, newCode, date }) => (
+                <tr key={crypto.randomUUID()}>
                   <td className="p-4 text-xl bg-zinc-50 border-t border-zinc-300">
                     <div>{username}</div>
                     <div className="text-gray-500">{email}</div>

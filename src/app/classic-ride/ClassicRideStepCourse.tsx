@@ -5,7 +5,9 @@ import { BriefcaseIcon, CalendarDaysIcon, MapPinIcon, UsersIcon } from "@heroico
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Counter from "@/components/Counter";
+import GooglePlacesCombobox from "@/components/GooglePlacesCombobox";
 import LocationCombobox from "@/components/LocationCombobox";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import { allPlaces, type RideStep } from "@/lib/definitions";
 
 interface ClassicRideStepCourseProps {
@@ -35,15 +37,12 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
   const [luggagesCount, setLuggagesCount] = useState<number>(0);
 
   // Get today's date in YYYY-MM-DD format
-  const getTodayDate = useCallback(() => {
-    const today = new Date();
-    return today.toISOString().split("T")[0];
-  }, []);
+  const getTodayDate = useCallback(() => new Date().toISOString().split("T")[0], []);
 
   // Passengers & luggages count functions
   const incrementPassengers = useCallback(() => {
     setPassengersCount((prevPassengersCount) =>
-      prevPassengersCount < 8 ? prevPassengersCount + 1 : prevPassengersCount,
+      prevPassengersCount < 7 ? prevPassengersCount + 1 : prevPassengersCount,
     );
   }, []);
 
@@ -54,8 +53,8 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
   }, []);
 
   const incrementLuggages = useCallback(() => {
-    setLuggagesCount(
-      (prevLuggagesCount) => (prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount), // ⚠️ Ask client about bonus luggages
+    setLuggagesCount((prevLuggagesCount) =>
+      prevLuggagesCount <= passengersCount ? prevLuggagesCount + 1 : prevLuggagesCount,
     );
   }, [passengersCount]);
 
@@ -95,6 +94,12 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
     validateStep();
   }, [validateStep]);
 
+  const isCdgSelected =
+    selectedDepart?.toLowerCase().includes("cdg") ||
+    selectedDestination?.toLowerCase().includes("cdg") ||
+    selectedDepart?.toLowerCase().includes("roissy") ||
+    selectedDestination?.toLowerCase().includes("roissy");
+
   return (
     <div className={currentStep === "course" ? "" : "hidden"}>
       {/* Tabs navigation */}
@@ -133,7 +138,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 </Radio>
 
                 {/* Custom option */}
-                <Radio
+                {/*<Radio
                   value="custom"
                   className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
                 >
@@ -142,7 +147,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                   </div>
                   <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <span className="flex-1 text-3xl font-medium text-zinc-900">Autre lieu de départ</span>
-                </Radio>
+                </Radio>*/}
               </RadioGroup>
 
               {/* Custom location input */}
@@ -161,14 +166,25 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             </Field>
 
             {/* Destination field */}
-            <LocationCombobox
+            <GooglePlacesCombobox
               label="Destination"
-              places={allPlaces}
               value={selectedDestination}
               name="destination"
               placeholder="Saisissez une destination..."
               onChange={setSelectedDestination}
             />
+
+            {/* CDG terminal info box */}
+            {isCdgSelected && (
+              <div className="flex items-start gap-6 px-8 py-6 bg-blue-50 border border-blue-200 rounded-2xl">
+                <InformationCircleIcon className="w-12 shrink-0 text-blue-500" />
+                <p className="text-2xl text-blue-800">
+                  Votre trajet inclut le Terminal 2F de Roissy CDG. Vous pouvez choisir un autre terminal moyennant un
+                  supplément de <span className="font-semibold">10 euros</span>, à régler directement auprès du
+                  chauffeur.
+                </p>
+              </div>
+            )}
 
             {/* Date time field */}
             <Field className="form-field">
@@ -268,14 +284,25 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             </Field>
 
             {/* Destination field */}
-            <LocationCombobox
+            <GooglePlacesCombobox
               label="Destination"
-              places={allPlaces}
               value={selectedDestination}
               name="destination"
               placeholder="Saisissez une destination..."
               onChange={setSelectedDestination}
             />
+
+            {/* CDG terminal info box */}
+            {isCdgSelected && (
+              <div className="flex items-start gap-6 px-8 py-6 bg-blue-50 border border-blue-200 rounded-2xl">
+                <InformationCircleIcon className="w-12 shrink-0 text-blue-500" />
+                <p className="text-2xl text-blue-800">
+                  Votre trajet inclut le Terminal 2F de Roissy CDG. Vous pouvez choisir un autre terminal moyennant un
+                  supplément de <span className="font-semibold">10 euros</span>, à régler directement auprès du
+                  chauffeur.
+                </p>
+              </div>
+            )}
 
             {/* Date time field */}
             <Field className="form-field">

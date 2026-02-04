@@ -10,11 +10,7 @@ export const metadata: Metadata = {
   description: "Description",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
       <body className={`antialiased bg-zinc-900 ${manrope.className}`}>

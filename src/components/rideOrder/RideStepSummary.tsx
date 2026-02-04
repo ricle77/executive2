@@ -8,23 +8,23 @@ import {
   UsersIcon,
 } from "@heroicons/react/24/solid";
 import Image from "next/image";
-import { useCallback } from "react";
+import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
 
-import { type RideStep, vehiclesConfig } from "@/lib/definitions";
+import { useRideOrderDispatch, useRideOrderState } from "@/contexts/RideOrderContext";
+import { vehicles } from "@/lib/vehicle-definition";
+import { rideOrderAction } from "@/utils/rideOrder/action";
+
+type RateResult = { success: false; message: string } | { success: true; amount: number };
 
 interface RideStepSummaryProps {
-  currentStep: RideStep;
   onModify: () => void;
   rideType?: "shared" | "classic";
-  vehicles?: any[];
+  formId: string;
 }
 
-// Function to format date and time
 const formatDateTime = (dateTimeString: string) => {
   if (!dateTimeString) return "";
-
   const date = new Date(dateTimeString);
-
   return date.toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
@@ -34,13 +34,66 @@ const formatDateTime = (dateTimeString: string) => {
   });
 };
 
-export default function RideStepSummary({
-  currentStep,
-  onModify,
-  rideType,
-  vehicles = [],
-}: Readonly<RideStepSummaryProps>) {
-  // Function to get ride information
+function RateLoadingSpinner() {
+  return (
+    <div className="flex flex-col items-center gap-4 py-8">
+      <div className="h-12 w-12 animate-spin rounded-full border-4 border-zinc-200 border-t-[#DBAE06]" />
+      <p className="text-2xl text-zinc-500">Calcul du tarif en cours...</p>
+    </div>
+  );
+}
+
+function RateDisplay({ ratePromise }: { ratePromise: Promise<RateResult> }) {
+  const result = use(ratePromise);
+  const dispatch = useRideOrderDispatch();
+  const dispatched = useRef(false);
+
+  useEffect(() => {
+    if (dispatched.current) return;
+    dispatched.current = true;
+
+    if (result.success) {
+      dispatch({ type: "RATE_RECEIVED", amount: result.amount });
+    } else {
+      dispatch({ type: "RATE_FAILED", error: result.message });
+    }
+  }, [result, dispatch]);
+
+  if (!result.success) {
+    return (
+      <p className="text-3xl font-semibold px-10 py-8 text-red-500 bg-red-50 rounded-2xl border border-red-500">
+        Erreur : {result.message}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col">
+      <span className="text-4xl font-semibold text-zinc-900">{result.amount.toFixed(2)} €</span>
+      <span className="text-2xl font-medium text-zinc-500">Prix total</span>
+    </div>
+  );
+}
+
+export default function RideStepSummary({ onModify, rideType, formId }: Readonly<RideStepSummaryProps>) {
+  const { currentStep } = useRideOrderState();
+  const dispatch = useRideOrderDispatch();
+  const [ratePromise, setRatePromise] = useState<Promise<RateResult> | null>(null);
+
+  // Trigger rate fetch when summary step becomes active
+  useEffect(() => {
+    if (currentStep !== "summary") {
+      setRatePromise(null);
+      return;
+    }
+
+    const form = document.getElementById(formId) as HTMLFormElement | null;
+    if (!form) return;
+
+    const formData = new FormData(form);
+    setRatePromise(rideOrderAction(null, formData));
+  }, [currentStep, formId]);
+
   const getRideInfo = useCallback(() => {
     if (currentStep !== "summary" || typeof window === "undefined") return null;
 
@@ -57,33 +110,33 @@ export default function RideStepSummary({
     };
   }, [currentStep]);
 
-  // Function to get selected vehicle
-  // ⚠️ Should have used useCallback here?
   const getSelectedVehicle = () => {
     if (currentStep !== "summary" || typeof window === "undefined") return null;
 
     if (rideType === "shared") {
-      return {
-        name: "Navette partagée",
-        icon: vehiclesConfig["NAVETTE PARTAGÉE"].icon,
-        capacity: vehiclesConfig["NAVETTE PARTAGÉE"].capacity,
-      };
+      const navette = vehicles.get("NAVETTE PARTAGÉE");
+      return navette ? { name: "Navette partagée", icon: navette.icon, capacity: navette.capacities.passenger } : null;
     }
 
     const selectedVehicleInput = document.getElementById("selected_vehicle") as HTMLInputElement;
     const vehicleName = selectedVehicleInput?.value || "";
-    return vehicles.find((vehicle) => vehicle.name === vehicleName) || null;
+    const entry = [...vehicles.entries()].find(([name]) => name === vehicleName);
+    if (!entry) return null;
+    const [name, def] = entry;
+    return { name, icon: def.icon, capacity: def.capacities.passenger };
   };
 
   const rideInfo = getRideInfo();
   const selectedVehicle = getSelectedVehicle();
 
-  // Get passengers and luggages input
-  // ⚠️ Should have used useMemo here?
   const passengersInput =
     typeof window !== "undefined" ? (document.getElementById("passengersId") as HTMLInputElement | null) : null;
   const luggagesInput =
     typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
+
+  const handlePayment = useCallback(() => {
+    dispatch({ type: "SET_STEP", step: "payment" });
+  }, [dispatch]);
 
   return (
     <div className={currentStep === "summary" ? "flex flex-col" : "hidden"}>
@@ -91,29 +144,22 @@ export default function RideStepSummary({
         {selectedVehicle ? (
           <div>
             <div className="flex items-center justify-between text-start px-10 py-8 rounded-2xl border border-zinc-300">
-              {/* Vehicle icon */}
               <Image src={selectedVehicle.icon} width={160} height={160} alt={selectedVehicle.name} />
-
-              {/* Vehicle info */}
               <div className="flex flex-col gap-4">
                 <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.name}</span>
-
                 <div className="flex items-center gap-2">
                   <span className="text-2xl font-medium text-zinc-500">Partagée</span>
                   <UsersIcon className="w-8 text-[#DBAE06]" />
-
                   <span className="text-2xl font-semibold text-zinc-900">{passengersInput?.value}</span>
-
                   <BriefcaseIcon className="w-8 text-[#DBAE06]" />
                   <span className="text-2xl font-semibold text-zinc-900">{luggagesInput?.value}</span>
                 </div>
               </div>
 
-              {/* Price */}
-              <div className="flex flex-col">
-                <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.price}</span>
-                <span className="text-2xl font-medium text-zinc-500">Prix total</span>
-              </div>
+              {/* Price from Logipax */}
+              <Suspense fallback={<RateLoadingSpinner />}>
+                {ratePromise && <RateDisplay ratePromise={ratePromise} />}
+              </Suspense>
             </div>
           </div>
         ) : (
@@ -121,6 +167,7 @@ export default function RideStepSummary({
             Aucun véhicule sélectionné
           </p>
         )}
+
         {rideInfo ? (
           <>
             <div className="flex flex-col gap-4 text-3xl px-10 py-8 rounded-2xl border border-zinc-300">
@@ -177,8 +224,11 @@ export default function RideStepSummary({
         )}
       </div>
 
-      <div className="px-16">
-        <Button onClick={onModify} className="btn-primary">
+      <div className="px-16 flex flex-col gap-4">
+        <Button onClick={handlePayment} className="btn-primary">
+          Passer au paiement
+        </Button>
+        <Button onClick={onModify} className="btn-secondary">
           Modifier
         </Button>
       </div>

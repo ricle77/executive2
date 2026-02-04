@@ -64,7 +64,7 @@ export const STEP_TITLES: Record<RideStep, string> = {
   options: "Des options supplémentaires ?",
   info: "Entrez vos informations",
   summary: "Vérifiez votre commande",
-  payment: "Choisissez votre méthode de paiement",
+  payment: "Paiement en cours",
 };
 
 // Steps sequences

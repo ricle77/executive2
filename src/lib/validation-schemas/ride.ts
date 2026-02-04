@@ -5,10 +5,9 @@ export const rideSchema = z.object({
   depart: z.string().trim(),
   destination: z.string().trim(),
   date_time: z.coerce.date(),
-  time_slot: z.string().nullable(),
-  date_time_return: z.coerce.date().nullish(),
-  passengers: z.coerce.number().min(1, "1 passager minimum est requis").default(1),
-  luggages: z.coerce.number().min(0).default(0),
+  date_time_return: z.preprocess((value) => (value === "" ? null : value), z.coerce.date().nullish()),
+  passengers: z.coerce.number().min(1, "1 passager minimum est requis"),
+  luggages: z.coerce.number().min(0),
 
   // Added fields for API
   id_produit: z.coerce.number().min(1, "L'ID du produit est requis"),

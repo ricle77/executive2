@@ -2,13 +2,11 @@ import axios, { AxiosError } from "axios";
 import z from "zod";
 
 import { CourseModelInsert } from "@/lib/logipax/CourseModelInsert";
+import { GetRateModel } from "@/lib/logipax/GetRateModel";
+import { ProduitModel } from "@/lib/logipax/ProduitModel";
 import { ServerModel } from "@/lib/logipax/ServerModel";
-
-/* ************************************************************************** */
-/*                              TYPE DEFINITIONS                              */
-/* ************************************************************************** */
-
-type LogipaxResult = { data: any; error: null } | { data: null; error: Error };
+import { TypeVhModel } from "@/lib/logipax/TypeVhModel";
+import { Failure, Success } from "./functions/result";
 
 /* ************************************************************************** */
 /*                       LOGIPAX ENVIRONMENT VARIABLES                        */
@@ -24,10 +22,7 @@ const AUTH_DATA = {
   base_server: process.env.BASE_SERVER ?? "",
 };
 
-const MergedModelInsert = z.object({
-  server: ServerModel,
-  course: CourseModelInsert,
-});
+const MergedModelInsert = z.object({ server: ServerModel, course: CourseModelInsert });
 
 /* ************************************************************************** */
 /*                              FACTORY FUNCTION                              */
@@ -36,7 +31,7 @@ const MergedModelInsert = z.object({
 export async function createLogipaxClient() {
   const baseURL = "https://api.logipax.fr";
 
-  const { data, status, statusText } = await axios({
+  const { data } = await axios({
     method: "GET",
     baseURL,
     url: "/token",
@@ -54,12 +49,12 @@ export async function createLogipaxClient() {
      * @description
      * @returns
      */
-    async get_produit(): Promise<LogipaxResult> {
-      const { data, error, success } = ServerModel.safeParse(AUTH_DATA);
+    async get_produit(): Promise<ProduitModel[]> {
+      const { success, data, error } = ServerModel.safeParse(AUTH_DATA);
 
       if (!success) {
         console.error(z.prettifyError(error));
-        return { data: null, error };
+        return [];
       }
 
       return axios({
@@ -69,9 +64,14 @@ export async function createLogipaxClient() {
         headers: { Authorization: `Bearer ${access_token}`, "Content-Type": "application/x-www-form-urlencoded" },
         params: new URLSearchParams([["id_client_utilisateur", id_client_utilisateur]]),
         data: new URLSearchParams(data),
-      }).then(({ data, status, statusText }) =>
-        status === 200 ? { data, error: null } : { data: null, error: new Error(statusText) },
-      );
+      })
+        .then(({ data }) => z.array(ProduitModel).parse(data))
+        .catch((error: unknown) => {
+          if (error instanceof AxiosError) console.error(error);
+          else if (error instanceof z.ZodError) console.error(z.prettifyError(error));
+          else console.error(error);
+          return [];
+        });
     },
 
     /* ********************************************************************** */
@@ -80,12 +80,12 @@ export async function createLogipaxClient() {
      * @description
      * @returns
      */
-    async insert_course(data: CourseModelInsert): Promise<LogipaxResult> {
+    async insert_course(data: CourseModelInsert) {
       const { data: payload, error, success } = MergedModelInsert.safeParse({ server: AUTH_DATA, course: data });
 
       if (!success) {
         console.error(z.prettifyError(error));
-        return { data: null, error };
+        return Failure(new Error(z.prettifyError(error)));
       }
 
       return axios({
@@ -97,9 +97,7 @@ export async function createLogipaxClient() {
         },
         url: "/api/course/insert",
         data: { server: payload.server, course: payload.course },
-      }).then(({ data, status, statusText }) =>
-        status === 200 ? { data, error: null } : { data: null, error: new Error(statusText) },
-      );
+      }).then(({ data, status, statusText }) => (status === 200 ? Success(data) : Failure(new Error(statusText))));
     },
 
     /* ********************************************************************** */
@@ -108,29 +106,21 @@ export async function createLogipaxClient() {
      * @description
      * @returns
      */
-    async get_rate(data: CourseModelInsert): Promise<LogipaxResult> {
+    async get_rate(data: CourseModelInsert): Promise<number> {
+      console.log(data);
       const {
         data: payload,
         error,
         success,
-      } = MergedModelInsert.extend({
-        // We overwrite base definition with fewer required fields
-        course: CourseModelInsert.pick({
-          heure_prevue: true,
-          adresse_pec: true,
-          adresse_dep: true,
-          id_typeVh: true,
-          id_produit: true,
-          id_client_utilisateur: true,
-        }),
-      }).safeParse({
+      } = MergedModelInsert.extend({ course: GetRateModel }).safeParse({
         server: AUTH_DATA,
         course: { ...data, id_client_utilisateur },
       });
 
       if (!success) {
+        console.log(1);
         console.error(z.prettifyError(error));
-        return { data: null, error };
+        return 0;
       }
 
       return axios({
@@ -139,9 +129,14 @@ export async function createLogipaxClient() {
         url: `/api/course/get_rate`,
         headers: { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" },
         data: { server: payload.server, course: payload.course },
-      }).then(({ data, status, statusText }) =>
-        status === 200 ? { data, error: null } : { data: null, error: new Error(statusText) },
-      );
+      })
+        .then(({ data }) => z.number().parse(data))
+        .catch((error) => {
+          if (error instanceof AxiosError) console.error(error);
+          else if (error instanceof z.ZodError) console.error(z.prettifyError(error));
+          else console.error(error);
+          return 0;
+        });
     },
 
     /* ********************************************************************** */
@@ -149,13 +144,14 @@ export async function createLogipaxClient() {
     /**
      * @description
      * @returns
+     * @deprecated No longer needed since Logipax database rework
      */
-    async get_typevh(): Promise<LogipaxResult> {
+    async get_typevh(): Promise<TypeVhModel[]> {
       const { data, error, success } = ServerModel.safeParse(AUTH_DATA);
 
       if (!success) {
         console.error(z.prettifyError(error));
-        return { data: null, error };
+        return [];
       }
 
       return axios({
@@ -168,9 +164,14 @@ export async function createLogipaxClient() {
         },
         params: new URLSearchParams([["id_client_utilisateur", id_client_utilisateur]]),
         data: new URLSearchParams(data),
-      }).then(({ data, status, statusText }) =>
-        status === 200 ? { data, error: null } : { data: null, error: new Error(statusText) },
-      );
+      })
+        .then(({ data }) => z.array(TypeVhModel).parse(data))
+        .catch((error: unknown) => {
+          if (error instanceof AxiosError) console.error(error);
+          else if (error instanceof z.ZodError) console.error(z.prettifyError(error));
+          else console.error(error);
+          return [];
+        });
     },
   };
 }

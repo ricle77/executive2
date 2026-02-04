@@ -3,14 +3,7 @@ import { Suspense } from "react";
 import { createLogipaxClient } from "@/utils/Logipax";
 import SharedRideClient from "./SharedRideClient";
 
+// 🚧 Needs a rework due to change in mechanism
 export default async function SharedRidePage() {
-  await connection();
-  const productPromise = createLogipaxClient().then((client) => client.get_produit());
-  const vehiclesPromise = createLogipaxClient().then((client) => client.get_typevh());
-
-  return (
-    <Suspense fallback={<div>Chargement...</div>}>
-      <SharedRideClient productPromise={productPromise} vehiclesPromise={vehiclesPromise} />
-    </Suspense>
-  );
+  return <SharedRideClient />;
 }
