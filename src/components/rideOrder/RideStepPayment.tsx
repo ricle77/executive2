@@ -56,7 +56,7 @@ function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId:
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase
-      .channel(`transaction-${clientTransactionId}`)
+      .channel(`transactions`, { config: { private: true } })
       .on(
         "postgres_changes",
         {

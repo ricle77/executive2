@@ -210,7 +210,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onIncrement={incrementPassengers}
               onDecrement={decrementPassengers}
               min={1}
-              max={8}
+              max={7}
               icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
@@ -224,7 +224,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onIncrement={incrementLuggages}
               onDecrement={decrementLuggages}
               min={0}
-              max={6}
+              max={passengersCount}
               icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
@@ -357,7 +357,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onIncrement={incrementLuggages}
               onDecrement={decrementLuggages}
               min={0}
-              max={6}
+              max={passengersCount}
               icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"

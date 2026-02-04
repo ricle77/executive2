@@ -88,6 +88,7 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
     }
 
     const form = document.getElementById(formId) as HTMLFormElement | null;
+
     if (!form) return;
 
     const formData = new FormData(form);

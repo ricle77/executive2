@@ -10,7 +10,7 @@ const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
 export type CheckoutData = {
   transactionId: string;
   clientTransactionId: string;
-  status: "pending" | "success" | "failed";
+  status: "PENDING" | "SUCCESS" | "FAILED";
 };
 
 export type CheckoutResult =
@@ -60,14 +60,13 @@ async function createSumUpCheckout(readerId: string, amountInCents: number) {
     }
 
     return Success(response.data);
-  } catch (err) {
-    const error = err as { error?: SumUp.Readers.Problem };
+  } catch (error) {
     console.error(error);
-    return Failure(new Error(error.error?.title ?? "Erreur lors de la création du paiement."));
+    return Failure(new Error("Erreur lors de la création du paiement."));
   }
 }
 
-async function saveTransaction(userId: string, clientTransactionId: string) {
+async function saveTransaction(userId: string, clientTransactionId: string, amount: number) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -91,6 +90,7 @@ async function saveTransaction(userId: string, clientTransactionId: string) {
 export async function checkoutAction(amountInCents = 100): Promise<CheckoutResult> {
   // Get authenticated user and their TPE
   const authResult = await getAuthenticatedUserAndReader();
+
   if (!authResult.success) {
     return authResult;
   }
@@ -99,6 +99,7 @@ export async function checkoutAction(amountInCents = 100): Promise<CheckoutResul
 
   // Create SumUp checkout
   const checkoutResult = await createSumUpCheckout(tpeCode, amountInCents);
+
   if (!checkoutResult.success) {
     return checkoutResult;
   }
@@ -106,7 +107,8 @@ export async function checkoutAction(amountInCents = 100): Promise<CheckoutResul
   const { client_transaction_id } = checkoutResult.data;
 
   // Save transaction to database
-  const transactionResult = await saveTransaction(userId, client_transaction_id);
+  const transactionResult = await saveTransaction(userId, client_transaction_id, amountInCents);
+
   if (!transactionResult.success) {
     return transactionResult;
   }
@@ -114,17 +116,110 @@ export async function checkoutAction(amountInCents = 100): Promise<CheckoutResul
   return Success({
     transactionId: transactionResult.data.id as string,
     clientTransactionId: client_transaction_id,
-    status: "pending" as const,
+    status: "PENDING" as const,
   });
-
-  if (transactionError) {
-    console.error(transactionError);
-    return Result({ success: false, data: null, problem: { title: "" } });
-  }
-
-  return Result({ success: success, data: data, problem: null });
 }
 
 export async function retryCheckoutAction(amountInCents = 100): Promise<CheckoutResult> {
   return checkoutAction(amountInCents);
 }
+
+/* -------------------------------------------------------------------------- */
+
+async function getReader() {
+  // Récupérer le client Supabase
+  const supabase = await createClient();
+  const { data: authData, error: authError } = await supabase.auth.getClaims();
+
+  if (!authData || authError) {
+    console.error(new Error("Utilisateur non connecté ou JWT invalide"));
+    return Failure(new Error("Utilisateur non connecté."));
+  }
+
+  // Récupérer le TPE associé à l'utilisateur/borne
+  const { data: readerData, error: readerError } = await supabase
+    .from("tpe_associations")
+    .select()
+    .eq("user_id", authData.claims.sub)
+    .single();
+
+  if (readerError) {
+    console.error(readerError);
+    return Failure(new Error("TPE non trouvé."));
+  }
+
+  return Success(readerData);
+}
+
+async function checkout(readerId: string) {
+  // Variables d'environnement SUMUP
+  if (!SUMUP_API_KEY || !SUMUP_MERCHANT_CODE) {
+    console.error(new Error("Configuration SumUp manquante. Veuillez contacter l'administrateur."));
+    return Failure(new Error("Configuration SumUp manquante. Veuillez contacter l'administrateur."));
+  }
+
+  // Créer le client SumUp
+  const sumupClient = new SumUp({ apiKey: SUMUP_API_KEY });
+
+  if (!sumupClient) {
+    console.error(new Error("Erreur lors de la création du client SumUp."));
+    return Failure(new Error("Erreur lors de la création du client SumUp."));
+  }
+
+  // Créer le checkout
+  const { success, data, error } = await sumupClient.readers
+    .createCheckout(SUMUP_MERCHANT_CODE, readerId, {
+      total_amount: { currency: "EUR", minor_unit: 2, value: 100 },
+      return_url: "https://eiacrfzwptokqofiuorc.supabase.co/functions/v1/sumup-checkout-status",
+    })
+    .then(({ data }: Readonly<SumUp.Readers.CreateReaderCheckoutResponse>) => Success(data))
+    .catch(({ error }: Readonly<{ error: SumUp.Readers.Problem }>) => Failure(new Error(error.title)));
+
+  if (!success) {
+    console.error(error);
+    return Failure(new Error("Erreur lors du checkout"));
+  }
+
+  // Récupérer le client Supabase
+  const supabase = await createClient();
+
+  const { data: authData, error: authError } = await supabase.auth.getClaims();
+
+  if (!authData || authError) {
+    console.error(authError);
+    return Failure(new Error("Utilisateur non connecté."));
+  }
+
+  const { data: transactionData, error: transactionError } = await supabase.from("transactions").insert({
+    user_id: authData.claims.sub,
+    sumup_transaction_id: data?.client_transaction_id,
+  });
+
+  if (transactionError) {
+    console.error(transactionError);
+    return Failure(new Error("Erreur lors de la création de la transaction."));
+  }
+
+  return Success(data);
+}
+
+// SERVER ACTION FUNCTION
+// export async function checkoutAction() {
+//   // Récupérer le TPE associé à l'utilisateur/borne
+//   const { success, data, problem } = await getReader();
+
+//   if (!success) {
+//     console.error(problem);
+//     return Result({ success: false, data: null, problem: problem });
+//   }
+
+//   // Créer le checkout
+//   const { success: checkoutSuccess, data: checkoutData, problem: checkoutProblem } = await checkout(data.tpe_code);
+
+//   if (!checkoutSuccess) {
+//     console.error(checkoutProblem);
+//     return Result({ success: false, data: null, problem: checkoutProblem });
+//   }
+
+//   return Result({ success: true, data: checkoutData, problem: null });
+// }

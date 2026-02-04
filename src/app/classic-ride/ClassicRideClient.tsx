@@ -14,6 +14,7 @@ import { RideOrderProvider, useRideOrderDispatch, useRideOrderState } from "@/co
 import { CLASSIC_RIDE_STEPS, getStepNumber, STEP_TITLES } from "@/lib/definitions";
 import ClassicRideStepCourse from "./ClassicRideStepCourse";
 import ClassicRideStepVehicle from "./ClassicRideStepVehicle";
+import AutoProduitSelector from "./components/AutoProduitSelector";
 
 export default function ClassicRideClient() {
   return (
@@ -97,6 +98,7 @@ function ClassicRideForm() {
                 </Button>
               </div>
             )}
+            <AutoProduitSelector />
           </form>
         </div>
       </div>
