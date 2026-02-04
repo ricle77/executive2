@@ -116,6 +116,13 @@ export async function checkoutAction(amountInCents = 100): Promise<CheckoutResul
     clientTransactionId: client_transaction_id,
     status: "pending" as const,
   });
+
+  if (transactionError) {
+    console.error(transactionError);
+    return Result({ success: false, data: null, problem: { title: "" } });
+  }
+
+  return Result({ success: success, data: data, problem: null });
 }
 
 export async function retryCheckoutAction(amountInCents = 100): Promise<CheckoutResult> {

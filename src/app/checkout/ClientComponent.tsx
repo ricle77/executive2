@@ -4,14 +4,17 @@ import { useEffect, useRef } from "react";
 import { useCheckout } from "@/hooks/useCheckout";
 import { createClient } from "@/utils/supabase/client";
 
+type TransactionStatus = "PENDING" | "SUCCESS" | "FAILED";
+
+type ClientComponentProps = {
+  dataPromise: Promise<ReturnType<typeof Result>>;
+};
+
 const supabase = createClient();
 
-type TransactionPayload = {
-  new: {
-    id: string;
-    status: "pending" | "success" | "failed";
-  };
-};
+export default function ClientComponent({ dataPromise }: Readonly<ClientComponentProps>): React.ReactNode {
+  const { success, data, problem } = use(dataPromise);
+  const [status, setStatus] = useState<TransactionStatus>("PENDING");
 
 type ClientComponentProps = {
   amountInCents: number;
@@ -34,26 +37,20 @@ export default function ClientComponent({ amountInCents }: Readonly<ClientCompon
     if (status !== "success" || !data?.clientTransactionId) return;
 
     const channel = supabase
-      .channel(`transaction-${data.clientTransactionId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "transactions",
-          filter: `sumup_transaction_id=eq.${data.clientTransactionId}`,
-        },
-        (payload: { new: TransactionPayload["new"] }) => {
-          const newStatus = payload.new.status;
-          if (newStatus === "success") {
-            // TODO: Redirect to success page or show success UI
-            console.log("Payment successful!");
-          } else if (newStatus === "failed") {
-            // Transaction failed on backend - allow retry
-            console.log("Payment failed on backend");
-          }
-        },
-      )
+      .channel(`transactions`, { config: { private: true } })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "transactions", filter: `sumup_transaction_id=eq.${data.client_transaction_id}`}, (response) => {
+
+        console.log(response);
+
+        const { status, sumup_transaction_id } = response.new;
+
+        // Peut-etre overkill
+        if(!sumup_transaction_id) { 
+          return;
+        }
+
+        setStatus(status);
+      })
       .subscribe();
 
     return () => {
@@ -136,8 +133,12 @@ export default function ClientComponent({ amountInCents }: Readonly<ClientCompon
 
   // Idle state (should not normally be visible)
   return (
-    <div className="flex flex-col items-center gap-4 p-6">
-      <p className="text-gray-500">Préparation du paiement...</p>
+    <div>
+      <h1 className="text-2xl font-bold">
+        {status === "PENDING" && <p>💳 Paiement en attente...</p>}
+        {status === "SUCCESS" && <p className="text-green-600">✅ Paiement accepté</p>}
+        {status === "FAILED" && <p className="text-red-600">❌ Paiement refusé</p>}
+      </h1>
     </div>
   );
 }
