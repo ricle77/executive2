@@ -1,4 +1,6 @@
-// ⏱️ Temporary, waiting for database usage
+/* ****************************************************************************************************************** */
+/*                                               ⏱️ TEMPORARY MOCK DATA                                               */
+/* ****************************************************************************************************************** */
 
 export const hotels = [
   { id: 1, name: "Hôtel Ibis" },
@@ -7,33 +9,69 @@ export const hotels = [
   { id: 4, name: "Sofitel" },
 ];
 
-export const airports = [
-  { id: 5, name: "Aéroport CDG" },
-  { id: 6, name: "Aéroport Le Bourget" },
-  { id: 7, name: "Aéroport Orly" },
-];
+export const airports = [{ id: 5, name: "Aéroport CDG - Terminal 2F" }];
 
-export const stations = [{ id: 8, name: "Gare de Chantilly" }];
+export const stations = [{ id: 6, name: "Gare de Chantilly" }];
+
+export const hotelsStations = [...hotels, ...stations];
 
 export const allPlaces = [...hotels, ...airports, ...stations];
 
-export const vehicles = [
-  {
-    name: "Berline",
+// Available time slots for shared rides (for testing purposes)
+export const SHARED_RIDE_TIME_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00"];
+
+/* ****************************************************************************************************************** */
+/*                                             VEHICLE TYPES DEFINITIONS                                              */
+/* ****************************************************************************************************************** */
+
+// Objects for vehicle definitions matching Logipax API
+export const vehiclesConfig = {
+  BERLINE: {
     icon: "/icons/berline.svg",
-    capacity: { passengers: 4, luggage: 2 },
-    price: "51,38€",
+    capacity: { passengers: 3, luggage: 3 },
   },
-  {
-    name: "Monospace",
+  VAN: {
+    icon: "/icons/minibus.svg",
+    capacity: { passengers: 5, luggage: 5 },
+  },
+  MINIVAN: {
     icon: "/icons/monospace.svg",
-    capacity: { passengers: 6, luggage: 4 },
-    price: "68,50€",
+    capacity: { passengers: 7, luggage: 7 },
   },
-  {
-    name: "Minibus",
+  "NAVETTE PARTAGÉE": {
     icon: "/icons/minibus.svg",
     capacity: { passengers: 8, luggage: 6 },
-    price: "85,20€",
   },
-];
+};
+
+/* ****************************************************************************************************************** */
+/*                                               RIDE STEPS DEFINITIONS                                               */
+/* ****************************************************************************************************************** */
+
+// Ride steps type
+export type RideStep =
+  | "course" // Ride informations
+  | "vehicle" // Vehicle selection (classic ride only)
+  | "options" // Special seats & instructions
+  | "info" // Client informations
+  | "summary" // Order summary
+  | "payment"; // Payment details
+
+// Step titles
+export const STEP_TITLES: Record<RideStep, string> = {
+  course: "On vous emmène où aujourd'hui ?",
+  vehicle: "Quel véhicule vous convient le mieux ?",
+  options: "Des options supplémentaires ?",
+  info: "Entrez vos informations",
+  summary: "Vérifiez votre commande",
+  payment: "Paiement en cours",
+};
+
+// Steps sequences
+export const SHARED_RIDE_STEPS: RideStep[] = ["course", "options", "info", "summary", "payment"];
+export const CLASSIC_RIDE_STEPS: RideStep[] = ["course", "vehicle", "options", "info", "summary", "payment"];
+
+// Function to get the step number (1-based) from the step name
+export function getStepNumber(steps: RideStep[], currentStep: RideStep): number {
+  return steps.indexOf(currentStep) + 1;
+}

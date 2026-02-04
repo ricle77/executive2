@@ -1,15 +1,14 @@
 import { Field, Input, Label } from "@headlessui/react";
 import { useCallback } from "react";
 
-interface RideStep4Props {
-  currentStep: number;
+import type { RideStep } from "@/lib/definitions";
+
+interface RideStepInfoProps {
+  currentStep: RideStep;
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function RideStep4({
-  currentStep,
-  onValidation,
-}: RideStep4Props) {
+export default function RideStepInfo({ currentStep, onValidation }: Readonly<RideStepInfoProps>) {
   // Validation of the step
   const validateStep = useCallback(() => {
     if (typeof window === "undefined") {
@@ -17,43 +16,20 @@ export default function RideStep4({
       return;
     }
 
-    const firstName =
-      (document.querySelector('input[name="first_name"]') as HTMLInputElement)
-        ?.value || "";
-    const lastName =
-      (document.querySelector('input[name="last_name"]') as HTMLInputElement)
-        ?.value || "";
-    const email =
-      (document.querySelector('input[name="email"]') as HTMLInputElement)
-        ?.value || "";
-    const phone =
-      (document.querySelector('input[name="phone"]') as HTMLInputElement)
-        ?.value || "";
+    const firstName = (document.querySelector('input[name="first_name"]') as HTMLInputElement)?.value || "";
+    const lastName = (document.querySelector('input[name="last_name"]') as HTMLInputElement)?.value || "";
+    const email = (document.querySelector('input[name="email"]') as HTMLInputElement)?.value || "";
+    const phone = (document.querySelector('input[name="phone"]') as HTMLInputElement)?.value || "";
 
     const allFieldsFilled =
-      firstName.trim() !== "" &&
-      lastName.trim() !== "" &&
-      email.trim() !== "" &&
-      phone.trim() !== "";
+      firstName.trim() !== "" && lastName.trim() !== "" && email.trim() !== "" && phone.trim() !== "";
 
     if (onValidation) onValidation(allFieldsFilled);
   }, [onValidation]);
 
   return (
-    <div className={currentStep === 4 ? "" : "hidden"}>
+    <div className={currentStep === "info" ? "" : "hidden"}>
       <div className="flex flex-col px-16 pt-16 gap-12">
-        <Field className="form-field">
-          <Label className="form-label">Prénom</Label>
-          <Input
-            type="text"
-            name="first_name"
-            onChange={validateStep}
-            placeholder="Ex : Marie"
-            className="form-input"
-            required
-          ></Input>
-        </Field>
-
         <Field className="form-field">
           <Label className="form-label">Nom</Label>
           <Input
@@ -61,6 +37,18 @@ export default function RideStep4({
             name="last_name"
             onChange={validateStep}
             placeholder="Ex : Dupont"
+            className="form-input"
+            required
+          ></Input>
+        </Field>
+
+        <Field className="form-field">
+          <Label className="form-label">Prénom</Label>
+          <Input
+            type="text"
+            name="first_name"
+            onChange={validateStep}
+            placeholder="Ex : Marie"
             className="form-input"
             required
           ></Input>
@@ -91,8 +79,7 @@ export default function RideStep4({
             ></Input>
           </Field>
           <span className="text-2xl font-medium text-zinc-500">
-            Veuillez fournir votre numéro de téléphone afin que notre chauffeur
-            puisse vous joindre si nécessaire.
+            Veuillez fournir votre numéro de téléphone afin que notre chauffeur puisse vous joindre si nécessaire.
           </span>
         </div>
       </div>

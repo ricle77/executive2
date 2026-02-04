@@ -4,17 +4,14 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { manrope } from "@/styles/fonts";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "Executive Transfers",
   description: "Description",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
       <body className={`antialiased bg-zinc-900 ${manrope.className}`}>

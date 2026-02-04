@@ -1,5 +1,6 @@
 interface ProgressBarProps {
   currentStep: number;
+  totalSteps: number;
 }
 
 interface Step {
@@ -24,7 +25,7 @@ function generateSteps(currentStep: number, totalSteps: number = 6): Step[] {
 function StepCircle({ step }: { step: Step }) {
   const getCircleStyle = () => {
     if (step.isCurrent) {
-      return "bg-yellow-300";
+      return "bg-[#DBAE06]";
     } else if (step.isCompleted) {
       return "bg-transparent";
     } else {
@@ -43,15 +44,12 @@ function ConnectionLine() {
   return <div className="flex-1 h-1 bg-white mx-4"></div>;
 }
 
-export default function ProgressBar({ currentStep }: ProgressBarProps) {
-  const steps = generateSteps(currentStep);
+export default function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
+  const steps = generateSteps(currentStep, totalSteps);
   return (
     <div className="w-full flex items-center">
       {steps.map((step) => (
-        <div
-          key={step.stepNumber}
-          className={`flex items-center ${step.isLast ? "" : "flex-1"}`}
-        >
+        <div key={step.stepNumber} className={`flex items-center ${step.isLast ? "" : "flex-1"}`}>
           <StepCircle step={step} />
           {!step.isLast && <ConnectionLine />}
         </div>
