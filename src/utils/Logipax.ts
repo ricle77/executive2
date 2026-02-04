@@ -118,7 +118,6 @@ export async function createLogipaxClient() {
       });
 
       if (!success) {
-        console.log(1);
         console.error(z.prettifyError(error));
         return 0;
       }

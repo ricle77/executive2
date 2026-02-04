@@ -16,8 +16,8 @@ import {
   TabPanel,
   TabPanels,
 } from "@headlessui/react";
-import { BriefcaseIcon, CalendarDaysIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { BriefcaseIcon, CalendarDaysIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { MapPin, MinusIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTime } from "@/hooks/useTime";
@@ -122,15 +122,25 @@ export default function SharedRideStepCourse({ currentStep, onValidation }: Read
     return filteredNavettes.filter((navette) => !navette.lieu.toLowerCase().includes("roissy cdg"));
   }, [filteredNavettes]);
 
+  const [isOneWay, setIsOneWay] = useState(true);
+  const one_way_ride = useCallback(() => setIsOneWay(true), []);
+  const round_trip_ride = useCallback(() => setIsOneWay(false), []);
+
   return (
     <div className={currentStep === "course" ? "" : "hidden"}>
       {/* Tabs navigation */}
       <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
-          <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
+          <Tab
+            className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl"
+            onClick={one_way_ride}
+          >
             Aller simple
           </Tab>
-          <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
+          <Tab
+            className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl"
+            onClick={round_trip_ride}
+          >
             Aller-retour
           </Tab>
         </TabList>
@@ -189,8 +199,8 @@ export default function SharedRideStepCourse({ currentStep, onValidation }: Read
                 <InformationCircleIcon className="size-12 shrink-0 text-blue-500" />
                 <p className="text-2xl text-blue-800">
                   Votre trajet inclut le Terminal 2F de Roissy CDG. Vous pouvez choisir un autre terminal moyennant un
-                  supplément de <span className="font-semibold">10 euros</span>, à régler directement auprès du
-                  chauffeur.
+                  supplément de <span className="font-semibold">10 euros</span> , à régler directement auprès du
+                  chauffeur. (pas sûr du texte)
                 </p>
               </div>
             )}
@@ -499,6 +509,7 @@ export default function SharedRideStepCourse({ currentStep, onValidation }: Read
         <input type="hidden" name="heure_prevue" value={selectedTimeSlot ? normalizeTime(selectedTimeSlot) : ""} />
         <input type="hidden" id="passengersId" name="passengers" value={passengersCount} />
         <input type="hidden" id="luggagesId" name="luggages" value={luggagesCount} />
+        <input type="hidden" id="oneWayRide" name="oneWayRide" value={isOneWay ? "true" : "false"} />
       </TabGroup>
     </div>
   );

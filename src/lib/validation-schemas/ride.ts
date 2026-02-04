@@ -13,6 +13,7 @@ export const rideSchema = z.object({
   id_produit: z.coerce.number().min(1, "L'ID du produit est requis"),
   id_typeVh: z.coerce.number().min(1, "Le type de véhicule est requis"),
   heure_prevue: z.string().min(1, "L'heure prévue est requise"),
+  heure_retour_prevue: z.string().min(1, "L'heure de retour prévue est requise").nullish(),
 
   // Step 2 - Vehicle info
   selected_vehicle: z.string().nullish(),
