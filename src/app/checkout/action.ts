@@ -3,9 +3,12 @@
 import { SumUp } from "@sumup/sdk";
 import { Failure, Success } from "@/utils/functions/result";
 import { createClient } from "@/utils/supabase/server";
+import { Resend } from "resend";
+import { ConfirmationEmailTemplate } from "@/templates/email/ConfirmationEmail";
 
 const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
 const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
 export type CheckoutData = {
   transactionId: string;
@@ -38,7 +41,10 @@ async function getAuthenticatedUserAndReader() {
     return Failure(new Error("TPE non trouvé."));
   }
 
-  return Success({ userId: authData.claims.sub as string, tpeCode: readerData.tpe_code as string });
+  return Success({
+    userId: authData.claims.sub as string,
+    tpeCode: readerData.tpe_code as string,
+  });
 }
 
 async function createSumUpCheckout(readerId: string, amountInCents: number) {
@@ -223,3 +229,53 @@ async function checkout(readerId: string) {
 
 //   return Result({ success: true, data: checkoutData, problem: null });
 // }
+//
+export async function sendConfirmationEmail(
+  customer: {
+    firstname: string;
+    lastname: string;
+    email: string;
+  },
+  ride: {
+    depart: string;
+    destination: string;
+    date_time: string;
+    date_time_return: string | null;
+  },
+) {
+  const formatDate = (value: string) =>
+    new Date(`${value}:00`).toLocaleDateString("fr-FR", {
+      weekday: "long",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+    });
+
+  const formattedDate = formatDate(ride.date_time);
+  const formattedDateReturn = ride.date_time_return ? formatDate(ride.date_time_return) : null;
+
+  const resend = new Resend(RESEND_API_KEY);
+
+  const { data, error } = await resend.emails.send({
+    from: "Excutive Transfers <hello@mail.r4test.fr>",
+    to: customer.email,
+    subject: "Confirmation de votre réservation",
+    react: ConfirmationEmailTemplate({
+      firstName: customer.firstname,
+      lastName: customer.lastname,
+      depart: ride.depart,
+      destination: ride.destination,
+      date: formattedDate,
+      dateReturn: formattedDateReturn,
+    }),
+  });
+
+  if (error) {
+    console.error(error);
+    return Failure(new Error("Erreur lors de l'envoi de l'email de confirmation."));
+  }
+
+  return Success(data);
+}

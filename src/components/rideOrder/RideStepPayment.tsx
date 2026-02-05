@@ -1,7 +1,11 @@
 "use client";
 
-import { Suspense, use, useEffect, useRef, useState } from "react";
-import { type CheckoutResult as CheckoutActionResult, checkoutAction } from "@/app/checkout/action";
+import { Suspense, use, useEffect, useRef, useState, useCallback } from "react";
+import {
+  type CheckoutResult as CheckoutActionResult,
+  checkoutAction,
+  sendConfirmationEmail,
+} from "@/app/checkout/action";
 import { useRideOrderDispatch, useRideOrderState } from "@/contexts/RideOrderContext";
 import { createClient } from "@/utils/supabase/client";
 
@@ -11,7 +15,7 @@ const RETRY_DELAYS = [1000, 2000, 4000];
 type TransactionPayload = {
   new: {
     id: string;
-    status: "pending" | "success" | "failed";
+    status: "PENDING" | "SUCCEEDED" | "FAILED";
   };
 };
 
@@ -35,7 +39,10 @@ function CheckoutResult({ checkoutPromise }: { checkoutPromise: Promise<Checkout
     dispatched.current = true;
 
     if (result.success) {
-      dispatch({ type: "CHECKOUT_STARTED", clientTransactionId: result.data.clientTransactionId });
+      dispatch({
+        type: "CHECKOUT_STARTED",
+        clientTransactionId: result.data.clientTransactionId,
+      });
     } else {
       dispatch({ type: "CHECKOUT_FAILED", error: result.error.message });
     }
@@ -69,12 +76,39 @@ function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId:
           console.log("listener: ", payload);
           const newStatus = payload.new.status;
 
-          if (newStatus === "success") {
+          if (newStatus === "SUCCEEDED") {
+            const customerFirstnameInput = document.querySelector('input[name="first_name"]') as HTMLInputElement;
+            const customerLastnameInput = document.querySelector('input[name="last_name"]') as HTMLInputElement;
+            const customerEmailInput = document.querySelector('input[name="email"]') as HTMLInputElement;
+            const rideDepartInput = document.querySelector('input[name="depart"]') as HTMLInputElement;
+            const rideDestinationInput = document.querySelector('input[name="destination"]') as HTMLInputElement;
+            const rideDateTimeInput = document.querySelector('input[name="date_time"]') as HTMLInputElement;
+            const rideDateTimeReturnInput = document.querySelector(
+              'input[name="date_time_return"]',
+            ) as HTMLInputElement;
+
+            sendConfirmationEmail(
+              {
+                firstname: customerFirstnameInput.value,
+                lastname: customerLastnameInput.value,
+                email: customerEmailInput.value,
+              },
+              {
+                depart: rideDepartInput.value,
+                destination: rideDestinationInput.value,
+                date_time: rideDateTimeInput.value, // string
+                date_time_return: rideDateTimeReturnInput.value || null,
+              },
+            );
+
             setTerminalStatus("success");
             dispatch({ type: "CHECKOUT_SUCCESS" });
-          } else if (newStatus === "failed") {
+          } else if (newStatus === "FAILED") {
             setTerminalStatus("failed");
-            dispatch({ type: "CHECKOUT_FAILED", error: "Le paiement a échoué sur le terminal." });
+            dispatch({
+              type: "CHECKOUT_FAILED",
+              error: "Le paiement a échoué sur le terminal.",
+            });
           }
         },
       )

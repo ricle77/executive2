@@ -116,7 +116,13 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
 
     if (rideType === "shared") {
       const navette = vehicles.get("NAVETTE PARTAGÉE");
-      return navette ? { name: "Navette partagée", icon: navette.icon, capacity: navette.capacities.passenger } : null;
+      return navette
+        ? {
+            name: "Navette partagée",
+            icon: navette.icon,
+            capacity: navette.capacities.passenger,
+          }
+        : null;
     }
 
     const selectedVehicleInput = document.getElementById("selectedVehicle") as HTMLInputElement;
