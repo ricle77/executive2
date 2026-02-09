@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useEffect, useRef, useState, useCallback } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
 import {
   type CheckoutResult as CheckoutActionResult,
   checkoutAction,

@@ -1,10 +1,10 @@
 "use server";
 
 import { SumUp } from "@sumup/sdk";
-import { Failure, Success } from "@/utils/functions/result";
-import { createClient } from "@/utils/supabase/server";
 import { Resend } from "resend";
 import { ConfirmationEmailTemplate } from "@/templates/email/ConfirmationEmail";
+import { Failure, Success } from "@/utils/functions/result";
+import { createClient } from "@/utils/supabase/server";
 
 const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
 const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
