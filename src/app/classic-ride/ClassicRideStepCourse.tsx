@@ -1,13 +1,13 @@
 "use client";
 
 import { Field, Input, Label, Radio, RadioGroup, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import { BriefcaseIcon, CalendarDaysIcon, ClockIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import Counter from "@/components/Counter";
 import GooglePlacesCombobox from "@/components/GooglePlacesCombobox";
 import LocationCombobox from "@/components/LocationCombobox";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import { allPlaces, type RideStep } from "@/lib/definitions";
 import { vehicles } from "@/lib/vehicle-definition";
 
