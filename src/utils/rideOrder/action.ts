@@ -23,7 +23,6 @@ export async function rideOrderAction(_: unknown, formData: FormData) {
 
   const logipax = await createLogipaxClient();
   const amount =
-    // @ts-expect-error Need to rework type to fit get_rate expected fields
     (await logipax.get_rate({
       heure_prevue: `${validatedData.date_time.toLocaleDateString("fr")} ${validatedData.heure_prevue}`,
       // heure_retour: isOneWay ? "" : `${validatedData.date_time_return?.toLocaleDateString("fr")} ${validatedData.heure_retour_prevue}`,

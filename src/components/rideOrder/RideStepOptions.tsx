@@ -60,7 +60,7 @@ export default function RideStepOptions({ currentStep }: Readonly<RideStepOption
             icon={<FaceSmileIcon className="w-12 text-[#DBAE06]" />}
             label="Siège(s) cozy"
             text="Nombre de siège(s)"
-            name="child_seats"
+            name="nb_siege_bb"
           />
           <span className="text-2xl font-medium text-zinc-500">Pour les enfants de 0 - 15 kg (environ 0 - 3 ans)</span>
         </div>
@@ -75,7 +75,7 @@ export default function RideStepOptions({ currentStep }: Readonly<RideStepOption
             icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
             label="Réhausseur(s)"
             text="Nombre de réhausseur(s)"
-            name="booster_seats"
+            name="nb_rehausseur"
           />
           <span className="text-2xl font-medium text-zinc-500">
             Pour les enfants de 15 - 36 kg (environ 5 - 10 ans)

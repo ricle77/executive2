@@ -2,7 +2,7 @@
 
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Field, Label } from "@headlessui/react";
 import { MapPinIcon } from "@heroicons/react/24/solid";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { predictPlaces } from "@/utils/google/action";
 
 interface GooglePlacesComboboxProps {
@@ -21,41 +21,25 @@ interface PlaceSuggestion {
 }
 
 export default function GooglePlacesCombobox({ label, name, placeholder, value, onChange }: GooglePlacesComboboxProps) {
-  const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
-  const sessionTokenRef = useRef(crypto.randomUUID());
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sessionToken, setSessionToken] = useState<string>(crypto.randomUUID());
+  const fetchSuggestions = useCallback(
+    async (input: string) => {
+      if (!input.trim()) {
+        setSuggestions([]);
+        return;
+      }
 
-  const fetchSuggestions = useCallback(async (input: string) => {
-    if (!input.trim()) {
-      setSuggestions([]);
-      return;
-    }
+      const { data } = await predictPlaces(input, sessionToken);
 
-    const { data } = await predictPlaces(input, sessionTokenRef.current);
-    if (data) {
-      setSuggestions(data.slice(0, 5));
-    } else {
-      setSuggestions([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-
-    if (!query.trim()) {
-      setSuggestions([]);
-      return;
-    }
-
-    debounceRef.current = setTimeout(() => {
-      fetchSuggestions(query);
-    }, 300);
-
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [query, fetchSuggestions]);
+      if (data) {
+        setSuggestions(data.slice(0, 5));
+      } else {
+        setSuggestions([]);
+      }
+    },
+    [sessionToken],
+  );
 
   return (
     <Field className="form-field">
@@ -66,10 +50,8 @@ export default function GooglePlacesCombobox({ label, name, placeholder, value, 
         name={name}
         onChange={(val) => {
           onChange(val);
-          // Generate a new session token after selection (per Google's billing guidance)
-          sessionTokenRef.current = crypto.randomUUID();
+          setSessionToken(crypto.randomUUID());
         }}
-        onClose={() => setQuery("")}
       >
         <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
           <MapPinIcon className="w-12 text-[#DBAE06]" />
@@ -77,7 +59,7 @@ export default function GooglePlacesCombobox({ label, name, placeholder, value, 
           <ComboboxInput
             displayValue={(place: string) => place ?? ""}
             placeholder={placeholder}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => fetchSuggestions(event.target.value)}
             className="flex-1 text-3xl outline-none"
           />
           <ComboboxOptions

@@ -68,8 +68,8 @@ export const STEP_TITLES: Record<RideStep, string> = {
 };
 
 // Steps sequences
-export const SHARED_RIDE_STEPS: RideStep[] = ["course", "options", "info", "summary", "payment"];
-export const CLASSIC_RIDE_STEPS: RideStep[] = ["course", "vehicle", "options", "info", "summary", "payment"];
+export const SHARED_RIDE_STEPS: RideStep[] = ["course", "options", "summary", "info", "payment"];
+export const CLASSIC_RIDE_STEPS: RideStep[] = ["course", "vehicle", "options", "summary", "info", "payment"];
 
 // Function to get the step number (1-based) from the step name
 export function getStepNumber(steps: RideStep[], currentStep: RideStep): number {

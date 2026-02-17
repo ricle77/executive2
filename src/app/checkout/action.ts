@@ -2,8 +2,11 @@
 
 import { SumUp } from "@sumup/sdk";
 import { Resend } from "resend";
+
+import { CourseModelInsert } from "@/lib/logipax/CourseModelInsert";
 import { ConfirmationEmailTemplate } from "@/templates/email/ConfirmationEmail";
 import { Failure, Success } from "@/utils/functions/result";
+import { createLogipaxClient } from "@/utils/Logipax";
 import { createClient } from "@/utils/supabase/server";
 
 const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
@@ -259,7 +262,7 @@ export async function sendConfirmationEmail(
   const resend = new Resend(RESEND_API_KEY);
 
   const { data, error } = await resend.emails.send({
-    from: "Excutive Transfers <hello@mail.r4test.fr>",
+    from: "Executive Transferts <hello@mail.r4test.fr>",
     to: customer.email,
     subject: "Confirmation de votre réservation",
     react: ConfirmationEmailTemplate({
@@ -277,5 +280,41 @@ export async function sendConfirmationEmail(
     return Failure(new Error("Erreur lors de l'envoi de l'email de confirmation."));
   }
 
+  const { data: data2, error: error2 } = await resend.emails.send({
+    from: "Executive Transferts <hello@mail.r4test.fr>",
+    to: "jesaispas@admin.com",
+    subject: "Confirmation de votre réservation",
+    react: ConfirmationEmailTemplate({
+      firstName: customer.firstname,
+      lastName: customer.lastname,
+      depart: ride.depart,
+      destination: ride.destination,
+      date: formattedDate,
+      dateReturn: formattedDateReturn,
+    }),
+  });
+
+  if (error2) {
+    console.error(error2);
+    return Failure(new Error("Erreur lors de l'envoi de l'email de confirmation à l'administrateur."));
+  }
+
   return Success(data);
+}
+
+export async function insertCourseAction(formData: FormData) {
+  const { success, data, error } = CourseModelInsert.safeParse(Object.fromEntries(formData));
+
+  if (!success) {
+    console.error("insertCourseAction validation error:", error);
+    return Failure(new Error("Données du formulaire invalides."));
+  }
+
+  try {
+    const logipaxClient = await createLogipaxClient();
+    return await logipaxClient.insert_course(data);
+  } catch (e) {
+    console.error("insertCourseAction Logipax error:", e);
+    return Failure(new Error("Erreur lors de l'insertion de la course dans Logipax."));
+  }
 }

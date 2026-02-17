@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import {
   type CheckoutResult as CheckoutActionResult,
   checkoutAction,
+  insertCourseAction,
   sendConfirmationEmail,
 } from "@/app/checkout/action";
 import { useRideOrderDispatch, useRideOrderState } from "@/contexts/RideOrderContext";
@@ -29,7 +31,13 @@ function CheckoutLoadingSpinner() {
   );
 }
 
-function CheckoutResult({ checkoutPromise }: { checkoutPromise: Promise<CheckoutActionResult> }) {
+function CheckoutResult({
+  checkoutPromise,
+  formId,
+}: {
+  checkoutPromise: Promise<CheckoutActionResult>;
+  formId: string;
+}) {
   const result = use(checkoutPromise);
   const dispatch = useRideOrderDispatch();
   const dispatched = useRef(false);
@@ -49,16 +57,23 @@ function CheckoutResult({ checkoutPromise }: { checkoutPromise: Promise<Checkout
   }, [result, dispatch]);
 
   if (!result.success) {
-    return <CheckoutFailed error={result.error.message} />;
+    return <CheckoutFailed error={result.error.message} formId={formId} />;
   }
 
-  return <CheckoutTerminalWaiting clientTransactionId={result.data.clientTransactionId} />;
+  return <CheckoutTerminalWaiting clientTransactionId={result.data.clientTransactionId} formId={formId} />;
 }
 
-function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId: string }) {
+function CheckoutTerminalWaiting({ clientTransactionId, formId }: { clientTransactionId: string; formId: string }) {
   const { amount } = useRideOrderState();
   const dispatch = useRideOrderDispatch();
+  const router = useRouter();
   const [terminalStatus, setTerminalStatus] = useState<"waiting" | "success" | "failed">("waiting");
+
+  useEffect(() => {
+    if (terminalStatus !== "success") return;
+    const timeout = setTimeout(() => router.push("/"), 5000);
+    return () => clearTimeout(timeout);
+  }, [terminalStatus, router]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -77,29 +92,24 @@ function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId:
           const newStatus = payload.new.status;
 
           if (newStatus === "SUCCEEDED") {
-            const customerFirstnameInput = document.querySelector('input[name="first_name"]') as HTMLInputElement;
-            const customerLastnameInput = document.querySelector('input[name="last_name"]') as HTMLInputElement;
-            const customerEmailInput = document.querySelector('input[name="email"]') as HTMLInputElement;
-            const rideDepartInput = document.querySelector('input[name="depart"]') as HTMLInputElement;
-            const rideDestinationInput = document.querySelector('input[name="destination"]') as HTMLInputElement;
-            const rideDateTimeInput = document.querySelector('input[name="date_time"]') as HTMLInputElement;
-            const rideDateTimeReturnInput = document.querySelector(
-              'input[name="date_time_return"]',
-            ) as HTMLInputElement;
+            const form = document.getElementById(formId) as HTMLFormElement;
+            const formData = new FormData(form);
 
             sendConfirmationEmail(
               {
-                firstname: customerFirstnameInput.value,
-                lastname: customerLastnameInput.value,
-                email: customerEmailInput.value,
+                firstname: formData.get("first_name") as string,
+                lastname: formData.get("last_name") as string,
+                email: formData.get("mail") as string,
               },
               {
-                depart: rideDepartInput.value,
-                destination: rideDestinationInput.value,
-                date_time: rideDateTimeInput.value, // string
-                date_time_return: rideDateTimeReturnInput.value || null,
+                depart: formData.get("depart") as string,
+                destination: formData.get("destination") as string,
+                date_time: formData.get("date_time") as string,
+                date_time_return: (formData.get("date_time_return") as string) || null,
               },
             );
+
+            insertCourseAction(formData);
 
             setTerminalStatus("success");
             dispatch({ type: "CHECKOUT_SUCCESS" });
@@ -123,7 +133,7 @@ function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId:
     return (
       <div className="flex flex-col items-center gap-4 p-16">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-          <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="size-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
@@ -133,7 +143,7 @@ function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId:
   }
 
   if (terminalStatus === "failed") {
-    return <CheckoutFailed error="Le paiement a échoué sur le terminal." />;
+    return <CheckoutFailed error="Le paiement a échoué sur le terminal." formId={formId} />;
   }
 
   return (
@@ -148,7 +158,7 @@ function CheckoutTerminalWaiting({ clientTransactionId }: { clientTransactionId:
   );
 }
 
-function CheckoutFailed({ error }: { error: string }) {
+function CheckoutFailed({ error, formId }: { error: string; formId: string }) {
   const { retryCount, amount } = useRideOrderState();
   const dispatch = useRideOrderDispatch();
   const [retryPromise, setRetryPromise] = useState<Promise<CheckoutActionResult> | null>(null);
@@ -184,7 +194,7 @@ function CheckoutFailed({ error }: { error: string }) {
           </div>
         }
       >
-        <CheckoutResult checkoutPromise={retryPromise} />
+        <CheckoutResult checkoutPromise={retryPromise} formId={formId} />
       </Suspense>
     );
   }
@@ -218,7 +228,7 @@ function CheckoutFailed({ error }: { error: string }) {
   );
 }
 
-export default function RideStepPayment() {
+export default function RideStepPayment({ formId }: { formId: string }) {
   const { currentStep, amount } = useRideOrderState();
   const [checkoutPromise, setCheckoutPromise] = useState<Promise<CheckoutActionResult> | null>(null);
 
@@ -238,7 +248,7 @@ export default function RideStepPayment() {
       <div className="h-full flex flex-col items-center justify-center">
         <Suspense fallback={<CheckoutLoadingSpinner />}>
           {checkoutPromise ? (
-            <CheckoutResult checkoutPromise={checkoutPromise} />
+            <CheckoutResult checkoutPromise={checkoutPromise} formId={formId} />
           ) : (
             <div className="flex flex-col items-center gap-4 p-16">
               <p className="text-2xl text-zinc-500">Préparation du paiement...</p>

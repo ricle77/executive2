@@ -2,8 +2,9 @@
 
 import { Button } from "@headlessui/react";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
+import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useActionState, useCallback, useState } from "react";
 
 import ProgressBar from "@/components/ProgressBar";
 import RideStepInfo from "@/components/rideOrder/RideStepInfo";
@@ -26,6 +27,7 @@ function SharedRideForm() {
   const router = useRouter();
   const { currentStep } = useRideOrderState();
   const dispatch = useRideOrderDispatch();
+  const [_, formAction, pending] = useActionState(() => {}, null);
 
   const [stepCourseValid, setStepCourseValid] = useState<boolean>(false);
   const [stepInfoValid, setStepInfoValid] = useState<boolean>(false);
@@ -34,18 +36,17 @@ function SharedRideForm() {
     if (currentStep === "course" && !stepCourseValid) return;
 
     if (currentStep === "course") dispatch({ type: "SET_STEP", step: "options" });
-    else if (currentStep === "options") dispatch({ type: "SET_STEP", step: "info" });
-    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "options") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "summary") dispatch({ type: "SET_STEP", step: "info" });
+    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "payment" });
   }, [currentStep, stepCourseValid, dispatch]);
-
   const handleBackClick = useCallback(() => {
     if (currentStep === "course") router.back();
     else if (currentStep === "options") dispatch({ type: "SET_STEP", step: "course" });
-    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "options" });
-    else if (currentStep === "summary") dispatch({ type: "SET_STEP", step: "info" });
-    else if (currentStep === "payment") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "summary") dispatch({ type: "SET_STEP", step: "options" });
+    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "payment") dispatch({ type: "SET_STEP", step: "info" });
   }, [currentStep, router, dispatch]);
-
   const handleModify = useCallback(() => {
     dispatch({ type: "SET_STEP", step: "course" });
   }, [dispatch]);
@@ -70,14 +71,15 @@ function SharedRideForm() {
 
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
-          <form id="shared-ride-form" className="h-full">
+          {/* FORM */}
+          <Form action={formAction} id="shared-ride-form" className="h-full">
             <Suspense>
               <SharedRideStepCourse currentStep={currentStep} onValidation={setStepCourseValid} />
             </Suspense>
             <RideStepOptions currentStep={currentStep} />
             <RideStepInfo currentStep={currentStep} onValidation={setStepInfoValid} />
             <RideStepSummary onModify={handleModify} rideType="shared" formId="shared-ride-form" />
-            <RideStepPayment />
+            <RideStepPayment formId="shared-ride-form" />
 
             {currentStep !== "payment" && currentStep !== "summary" && (
               <div className="w-full text-center p-16 flex gap-4 justify-center">
@@ -92,7 +94,7 @@ function SharedRideForm() {
                 </Button>
               </div>
             )}
-          </form>
+          </Form>
         </div>
       </div>
     </div>
