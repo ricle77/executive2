@@ -1,5 +1,5 @@
 import { Field, Input, Label } from "@headlessui/react";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 import type { RideStep } from "@/lib/definitions";
 
@@ -9,23 +9,18 @@ interface RideStepInfoProps {
 }
 
 export default function RideStepInfo({ currentStep, onValidation }: Readonly<RideStepInfoProps>) {
-  // Validation of the step
-  const validateStep = useCallback(() => {
-    if (typeof window === "undefined") {
-      if (onValidation) onValidation(false);
-      return;
-    }
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [mail, setMail] = useState("");
+  const [telephone, setTelephone] = useState("");
 
-    const firstName = (document.querySelector('input[name="first_name"]') as HTMLInputElement)?.value || "";
-    const lastName = (document.querySelector('input[name="last_name"]') as HTMLInputElement)?.value || "";
-    const email = (document.querySelector('input[name="email"]') as HTMLInputElement)?.value || "";
-    const phone = (document.querySelector('input[name="phone"]') as HTMLInputElement)?.value || "";
-
-    const allFieldsFilled =
-      firstName.trim() !== "" && lastName.trim() !== "" && email.trim() !== "" && phone.trim() !== "";
-
-    if (onValidation) onValidation(allFieldsFilled);
-  }, [onValidation]);
+  const validateStep = useCallback(
+    (fn: string, ln: string, m: string, t: string) => {
+      const allFieldsFilled = fn.trim() !== "" && ln.trim() !== "" && m.trim() !== "" && t.trim() !== "";
+      if (onValidation) onValidation(allFieldsFilled);
+    },
+    [onValidation],
+  );
 
   return (
     <div className={currentStep === "info" ? "" : "hidden"}>
@@ -35,11 +30,15 @@ export default function RideStepInfo({ currentStep, onValidation }: Readonly<Rid
           <Input
             type="text"
             name="last_name"
-            onChange={validateStep}
+            value={lastName}
+            onChange={(e) => {
+              setLastName(e.target.value);
+              validateStep(firstName, e.target.value, mail, telephone);
+            }}
             placeholder="Ex : Dupont"
             className="form-input"
             required
-          ></Input>
+          />
         </Field>
 
         <Field className="form-field">
@@ -47,23 +46,31 @@ export default function RideStepInfo({ currentStep, onValidation }: Readonly<Rid
           <Input
             type="text"
             name="first_name"
-            onChange={validateStep}
+            value={firstName}
+            onChange={(e) => {
+              setFirstName(e.target.value);
+              validateStep(e.target.value, lastName, mail, telephone);
+            }}
             placeholder="Ex : Marie"
             className="form-input"
             required
-          ></Input>
+          />
         </Field>
 
         <Field className="form-field">
           <Label className="form-label">Email</Label>
           <Input
             type="email"
-            name="email"
-            onChange={validateStep}
+            name="mail"
+            value={mail}
+            onChange={(e) => {
+              setMail(e.target.value);
+              validateStep(firstName, lastName, e.target.value, telephone);
+            }}
             placeholder="Ex : marie.dupont@gmail.com"
             className="form-input"
             required
-          ></Input>
+          />
         </Field>
 
         <div className="flex flex-col gap-4">
@@ -71,18 +78,25 @@ export default function RideStepInfo({ currentStep, onValidation }: Readonly<Rid
             <Label className="form-label">Téléphone</Label>
             <Input
               type="text"
-              name="phone"
-              onChange={validateStep}
+              name="telephone"
+              value={telephone}
+              onChange={(e) => {
+                setTelephone(e.target.value);
+                validateStep(firstName, lastName, mail, e.target.value);
+              }}
               placeholder="Ex : +33 6 12 34 56 78"
               className="form-input"
               required
-            ></Input>
+            />
           </Field>
           <span className="text-2xl font-medium text-zinc-500">
             Veuillez fournir votre numéro de téléphone afin que notre chauffeur puisse vous joindre si nécessaire.
           </span>
         </div>
       </div>
+
+      <input type="hidden" name="personne" value={`${firstName} ${lastName}`} />
+      <input type="hidden" name="commentaire" value="" />
     </div>
   );
 }

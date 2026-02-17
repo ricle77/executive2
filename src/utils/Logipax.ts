@@ -81,7 +81,11 @@ export async function createLogipaxClient() {
      * @returns
      */
     async insert_course(data: CourseModelInsert) {
-      const { data: payload, error, success } = MergedModelInsert.safeParse({ server: AUTH_DATA, course: data });
+      const {
+        data: payload,
+        error,
+        success,
+      } = MergedModelInsert.safeParse({ server: AUTH_DATA, course: { ...data, id_client_utilisateur } });
 
       if (!success) {
         console.error(z.prettifyError(error));
@@ -96,7 +100,13 @@ export async function createLogipaxClient() {
           "Content-Type": "application/json",
         },
         url: "/api/course/insert",
-        data: { server: payload.server, course: payload.course },
+        data: {
+          server: payload.server,
+          course: {
+            ...payload.course,
+            commentaire: "Désolé du dérangement, l'option pour supprimer les courses ne fonctionne pas de mon côté",
+          },
+        },
       }).then(({ data, status, statusText }) => (status === 200 ? Success(data) : Failure(new Error(statusText))));
     },
 
@@ -106,8 +116,7 @@ export async function createLogipaxClient() {
      * @description
      * @returns
      */
-    async get_rate(data: CourseModelInsert): Promise<number> {
-      console.log(data);
+    async get_rate(data: GetRateModel): Promise<number> {
       const {
         data: payload,
         error,

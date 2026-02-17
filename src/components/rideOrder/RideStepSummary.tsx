@@ -12,7 +12,8 @@ import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
 
 import { useRideOrderDispatch, useRideOrderState } from "@/contexts/RideOrderContext";
 import { vehicles } from "@/lib/vehicle-definition";
-import { rideOrderAction } from "@/utils/rideOrder/action";
+import { summaryAction } from "@/utils/rideOrder/summaryAction";
+import { Failure, Success } from "@/utils/functions/result";
 
 type RateResult = { success: false; message: string } | { success: true; amount: number };
 
@@ -43,7 +44,7 @@ function RateLoadingSpinner() {
   );
 }
 
-function RateDisplay({ ratePromise }: { ratePromise: Promise<RateResult> }) {
+function RateDisplay({ ratePromise }: { ratePromise: ReturnType<typeof summaryAction> }) {
   const result = use(ratePromise);
   const dispatch = useRideOrderDispatch();
   const dispatched = useRef(false);
@@ -53,32 +54,34 @@ function RateDisplay({ ratePromise }: { ratePromise: Promise<RateResult> }) {
     dispatched.current = true;
 
     if (result.success) {
-      dispatch({ type: "RATE_RECEIVED", amount: result.amount });
+      dispatch({ type: "RATE_RECEIVED", amount: result.data as number });
     } else {
-      dispatch({ type: "RATE_FAILED", error: result.message });
+      dispatch({ type: "RATE_FAILED", error: result.error.message });
     }
   }, [result, dispatch]);
 
   if (!result.success) {
     return (
       <p className="text-3xl font-semibold px-10 py-8 text-red-500 bg-red-50 rounded-2xl border border-red-500">
-        Erreur : {result.message}
+        Erreur : {result.error.message}
       </p>
     );
   }
 
   return (
     <div className="flex flex-col">
-      <span className="text-4xl font-semibold text-zinc-900">{result.amount.toFixed(2)} €</span>
+      <span className="text-4xl font-semibold text-zinc-900">
+        {result.data.toFixed(2)}€ <sub className="text-sm">TTC</sub>
+      </span>
       <span className="text-2xl font-medium text-zinc-500">Prix total</span>
     </div>
   );
 }
 
 export default function RideStepSummary({ onModify, rideType, formId }: Readonly<RideStepSummaryProps>) {
-  const { currentStep } = useRideOrderState();
+  const { currentStep, amount } = useRideOrderState();
   const dispatch = useRideOrderDispatch();
-  const [ratePromise, setRatePromise] = useState<Promise<RateResult> | null>(null);
+  const [ratePromise, setRatePromise] = useState<ReturnType<typeof summaryAction> | null>(null);
 
   // Trigger rate fetch when summary step becomes active
   useEffect(() => {
@@ -92,7 +95,8 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
     if (!form) return;
 
     const formData = new FormData(form);
-    setRatePromise(rideOrderAction(null, formData));
+
+    setRatePromise(summaryAction(formData));
   }, [currentStep, formId]);
 
   const getRideInfo = useCallback(() => {
@@ -116,7 +120,13 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
 
     if (rideType === "shared") {
       const navette = vehicles.get("NAVETTE PARTAGÉE");
-      return navette ? { name: "Navette partagée", icon: navette.icon, capacity: navette.capacities.passenger } : null;
+      return navette
+        ? {
+            name: "Navette partagée",
+            icon: navette.icon,
+            capacity: navette.capacities.passenger,
+          }
+        : null;
     }
 
     const selectedVehicleInput = document.getElementById("selectedVehicle") as HTMLInputElement;
@@ -136,8 +146,8 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
   const luggagesInput =
     typeof window !== "undefined" ? (document.getElementById("luggagesId") as HTMLInputElement | null) : null;
 
-  const handlePayment = useCallback(() => {
-    dispatch({ type: "SET_STEP", step: "payment" });
+  const handleNext = useCallback(() => {
+    dispatch({ type: "SET_STEP", step: "info" });
   }, [dispatch]);
 
   return (
@@ -227,8 +237,8 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
       </div>
 
       <div className="px-16 flex flex-col gap-4">
-        <Button onClick={handlePayment} className="btn-primary">
-          Passer au paiement
+        <Button onClick={handleNext} className="btn-primary">
+          Suivant
         </Button>
         <Button onClick={onModify} className="btn-secondary">
           Modifier

@@ -1,11 +1,17 @@
 "use server";
 
 import { SumUp } from "@sumup/sdk";
+import { Resend } from "resend";
+
+import { CourseModelInsert } from "@/lib/logipax/CourseModelInsert";
+import { ConfirmationEmailTemplate } from "@/templates/email/ConfirmationEmail";
 import { Failure, Success } from "@/utils/functions/result";
+import { createLogipaxClient } from "@/utils/Logipax";
 import { createClient } from "@/utils/supabase/server";
 
 const SUMUP_API_KEY = process.env.SUMUP_API_KEY;
 const SUMUP_MERCHANT_CODE = process.env.SUMUP_MERCHANT_CODE;
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
 export type CheckoutData = {
   transactionId: string;
@@ -38,7 +44,10 @@ async function getAuthenticatedUserAndReader() {
     return Failure(new Error("TPE non trouvé."));
   }
 
-  return Success({ userId: authData.claims.sub as string, tpeCode: readerData.tpe_code as string });
+  return Success({
+    userId: authData.claims.sub as string,
+    tpeCode: readerData.tpe_code as string,
+  });
 }
 
 async function createSumUpCheckout(readerId: string, amountInCents: number) {
@@ -223,3 +232,89 @@ async function checkout(readerId: string) {
 
 //   return Result({ success: true, data: checkoutData, problem: null });
 // }
+//
+export async function sendConfirmationEmail(
+  customer: {
+    firstname: string;
+    lastname: string;
+    email: string;
+  },
+  ride: {
+    depart: string;
+    destination: string;
+    date_time: string;
+    date_time_return: string | null;
+  },
+) {
+  const formatDate = (value: string) =>
+    new Date(`${value}:00`).toLocaleDateString("fr-FR", {
+      weekday: "long",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+    });
+
+  const formattedDate = formatDate(ride.date_time);
+  const formattedDateReturn = ride.date_time_return ? formatDate(ride.date_time_return) : null;
+
+  const resend = new Resend(RESEND_API_KEY);
+
+  const { data, error } = await resend.emails.send({
+    from: "Executive Transferts <hello@mail.r4test.fr>",
+    to: customer.email,
+    subject: "Confirmation de votre réservation",
+    react: ConfirmationEmailTemplate({
+      firstName: customer.firstname,
+      lastName: customer.lastname,
+      depart: ride.depart,
+      destination: ride.destination,
+      date: formattedDate,
+      dateReturn: formattedDateReturn,
+    }),
+  });
+
+  if (error) {
+    console.error(error);
+    return Failure(new Error("Erreur lors de l'envoi de l'email de confirmation."));
+  }
+
+  const { data: data2, error: error2 } = await resend.emails.send({
+    from: "Executive Transferts <hello@mail.r4test.fr>",
+    to: "jesaispas@admin.com",
+    subject: "Confirmation de votre réservation",
+    react: ConfirmationEmailTemplate({
+      firstName: customer.firstname,
+      lastName: customer.lastname,
+      depart: ride.depart,
+      destination: ride.destination,
+      date: formattedDate,
+      dateReturn: formattedDateReturn,
+    }),
+  });
+
+  if (error2) {
+    console.error(error2);
+    return Failure(new Error("Erreur lors de l'envoi de l'email de confirmation à l'administrateur."));
+  }
+
+  return Success(data);
+}
+
+export async function insertCourseAction(formData: FormData) {
+  const { success, data, error } = CourseModelInsert.safeParse(Object.fromEntries(formData));
+
+  if (!success) {
+    console.error("insertCourseAction validation error:", error);
+    return Failure(new Error("Données du formulaire invalides."));
+  }
+
+  try {
+    const logipaxClient = await createLogipaxClient();
+    return await logipaxClient.insert_course(data);
+  } catch (e) {
+    console.error("insertCourseAction Logipax error:", e);
+    return Failure(new Error("Erreur lors de l'insertion de la course dans Logipax."));
+  }
+}

@@ -1,13 +1,14 @@
 "use client";
 
 import { Field, Input, Label, Radio, RadioGroup, Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import { BriefcaseIcon, CalendarDaysIcon, ClockIcon, MapPinIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import Counter from "@/components/Counter";
 import GooglePlacesCombobox from "@/components/GooglePlacesCombobox";
 import LocationCombobox from "@/components/LocationCombobox";
-import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { useTime } from "@/hooks/useTime";
 import { allPlaces, type RideStep } from "@/lib/definitions";
 import { vehicles } from "@/lib/vehicle-definition";
 
@@ -16,7 +17,7 @@ interface ClassicRideStepCourseProps {
   onValidation?: (isValid: boolean) => void;
 }
 
-const DEFAULT_DEPARTURE = "Chateau Jeanne & The Forest";
+const DEFAULT_DEPARTURE = "Château Jeanne & The Forest";
 
 export default function ClassicRideStepCourse({ currentStep, onValidation }: Readonly<ClassicRideStepCourseProps>) {
   // Selected tab state
@@ -30,10 +31,17 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
   const [selectedDestination, setSelectedDestination] = useState<string | null>(null);
 
   // Date & time state
-  const [departureDate, setDepartureDate] = useState<string>(() => new Date().toISOString().split("T")[0]);
-  const [returnDate, setReturnDate] = useState<string>("");
-  const [departureTime, setDepartureTime] = useState<string>("08:00");
-  const [returnTime, setReturnTime] = useState<string>("08:00");
+  const now = useTime();
+  const minAllowedDate = useMemo(() => new Date(now.getTime() + 60 * 45 * 1000), [now]);
+  const [departureDate, setDepartureDate] = useState<string>(minAllowedDate.toISOString().split("T")[0]);
+  const [departureTime, setDepartureTime] = useState<string>(
+    minAllowedDate.toLocaleTimeString("fr", {
+      hour: "numeric",
+      minute: "numeric",
+    }),
+  );
+  const [returnDate, setReturnDate] = useState<string>(departureDate);
+  const [returnTime, setReturnTime] = useState<string>(departureTime);
 
   // Passengers & luggages buttons states
   const [passengersCount, setPassengersCount] = useState<number>(1);
@@ -66,6 +74,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
   }, []);
 
   const selectedVehicle = useMemo(() => {
+    // Automatically select the vehicle based on passenger count
     return vehicles.entries().find(([_, { capacities }]) => passengersCount <= capacities.passenger);
   }, [passengersCount]);
 
@@ -117,10 +126,10 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
       {/* Tabs navigation */}
       <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex flex-col px-16 pt-16 gap-16">
         <TabList className="flex items-center justify-between px-6 py-4 bg-zinc-50 border border-zinc-300 rounded-3xl">
-          <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
+          <Tab className="outline-0 px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
             Aller simple
           </Tab>
-          <Tab className="px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
+          <Tab className="outline-0 px-24 py-6 text-3xl font-medium text-zinc-900 data-selected:bg-white data-selected:border border-zinc-500 rounded-3xl">
             Aller-retour
           </Tab>
         </TabList>
@@ -150,7 +159,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 </Radio>
 
                 {/* Custom option */}
-                {/*<Radio
+                <Radio
                   value="custom"
                   className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
                 >
@@ -159,22 +168,21 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                   </div>
                   <MapPinIcon className="w-12 text-[#DBAE06]" />
                   <span className="flex-1 text-3xl font-medium text-zinc-900">Autre lieu de départ</span>
-                </Radio>*/}
+                </Radio>
               </RadioGroup>
 
               {/* Custom location input */}
-              {departMode === "custom" && (
+              {departMode === "custom" ? (
                 <div className="mt-4">
-                  <LocationCombobox
-                    label=""
-                    places={allPlaces}
-                    value={departMode === "custom" ? selectedDepart : null}
-                    name="custom_depart"
-                    placeholder="Saisissez un lieu de départ..."
+                  <GooglePlacesCombobox
+                    label="Départ"
+                    value={selectedDepart}
+                    name="depart"
+                    placeholder="Saisissez un point de départ..."
                     onChange={setSelectedDepart}
                   />
                 </div>
-              )}
+              ) : null}
             </Field>
 
             {/* Destination field */}
@@ -187,7 +195,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             />
 
             {/* CDG terminal info box */}
-            {isCdgSelected && (
+            {isCdgSelected ? (
               <div className="flex items-start gap-6 px-8 py-6 bg-blue-50 border border-blue-200 rounded-2xl">
                 <InformationCircleIcon className="w-12 shrink-0 text-blue-500" />
                 <p className="text-2xl text-blue-800">
@@ -196,7 +204,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                   chauffeur.
                 </p>
               </div>
-            )}
+            ) : null}
 
             {/* Date time field */}
             <Field className="form-field">
@@ -205,9 +213,8 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
-                  name="date_time"
                   value={departureDate}
-                  min={getTodayDate()}
+                  min={minAllowedDate.toISOString().split("T")[0]}
                   onChange={(e) => setDepartureDate(e.target.value)}
                   className="flex-1 text-3xl outline-none"
                 />
@@ -222,8 +229,12 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 <Input
                   type="time"
                   value={departureTime}
+                  min={minAllowedDate.toLocaleTimeString("fr", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                   onChange={(e) => setDepartureTime(e.target.value)}
-                  className="flex-1 text-3xl outline-none"
+                  className="flex-1 text-3xl outline-none appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
                 />
               </div>
             </Field>
@@ -238,7 +249,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
-              name="passengers"
+              name="nb_pax"
               id="passengersId"
             />
 
@@ -335,7 +346,6 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
-                  name="date_time"
                   value={departureDate}
                   min={getTodayDate()}
                   onChange={(e) => setDepartureDate(e.target.value)}
@@ -365,7 +375,6 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
                 <Input
                   type="date"
-                  name="date_time_return"
                   value={returnDate}
                   onChange={(e) => setReturnDate(e.target.value)}
                   min={departureDate || getTodayDate()}
@@ -398,7 +407,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
-              name="passengers"
+              name="nb_pax"
               id="passengersId"
             />
 
@@ -421,12 +430,28 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
         {/* Hidden inputs for depart & destination */}
         <input type="hidden" name="depart" value={selectedDepart || ""} />
         <input type="hidden" name="destination" value={selectedDestination || ""} />
+        <input type="hidden" name="adresse_pec" value={selectedDepart || ""} />
+        <input type="hidden" name="adresse_dep" value={selectedDestination || ""} />
         <input type="hidden" id="selectedVehicle" name="selectedVehicle" value={selectedVehicle?.[0] || ""} />
         <input type="hidden" name="id_typeVh" value={selectedVehicle?.[1].id_typeVh || ""} />
-        <input type="hidden" name="date_time" value={departureDate} />
-        <input type="hidden" name="heure_prevue" value={departureTime} />
+        <input
+          type="hidden"
+          name="date_time"
+          value={departureDate && departureTime ? `${departureDate}T${departureTime}` : ""}
+        />
+        <input type="hidden" name="heure_prevue" value={formatHeurePrevue(departureDate, departureTime)} />
         {selectedIndex === 1 && (
-          <input type="hidden" name="heure_retour_prevue" value={formatHeurePrevue(returnDate, returnTime)} />
+          <>
+            <input
+              type="hidden"
+              name="date_time_return"
+              value={returnDate && returnTime ? `${returnDate}T${returnTime}` : ""}
+            />
+            <input type="hidden" name="heure_retour" value={formatHeurePrevue(returnDate, returnTime)} />
+            <input type="hidden" name="pec_retour" value={selectedDestination || ""} />
+            <input type="hidden" name="dep_retour" value={selectedDepart || ""} />
+            <input type="hidden" name="id_typeVh_retour" value={selectedVehicle?.[1].id_typeVh || ""} />
+          </>
         )}
       </TabGroup>
     </div>

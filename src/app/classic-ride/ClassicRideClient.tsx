@@ -37,18 +37,17 @@ function ClassicRideForm() {
     if (currentStep === "course" && !stepCourseValid) return;
 
     if (currentStep === "course") dispatch({ type: "SET_STEP", step: "options" });
-    // else if (currentStep === "vehicle") dispatch({ type: "SET_STEP", step: "options" });
-    else if (currentStep === "options") dispatch({ type: "SET_STEP", step: "info" });
-    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "options") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "summary") dispatch({ type: "SET_STEP", step: "info" });
+    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "payment" });
   }, [currentStep, stepCourseValid, dispatch]);
 
   const handleBackClick = useCallback(() => {
     if (currentStep === "course") router.back();
-    // else if (currentStep === "vehicle") dispatch({ type: "SET_STEP", step: "course" });
     else if (currentStep === "options") dispatch({ type: "SET_STEP", step: "course" });
-    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "options" });
-    else if (currentStep === "summary") dispatch({ type: "SET_STEP", step: "info" });
-    else if (currentStep === "payment") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "summary") dispatch({ type: "SET_STEP", step: "options" });
+    else if (currentStep === "info") dispatch({ type: "SET_STEP", step: "summary" });
+    else if (currentStep === "payment") dispatch({ type: "SET_STEP", step: "info" });
   }, [currentStep, router, dispatch]);
 
   const handleModify = useCallback(() => {
@@ -77,12 +76,11 @@ function ClassicRideForm() {
         <div className="h-full overflow-y-auto">
           <form id="classic-ride-form" className="h-full">
             <ClassicRideStepCourse currentStep={currentStep} onValidation={setStepCourseValid} />
-            {/*<ClassicRideStepVehicle currentStep={currentStep} onValidation={setStepVehicleValid} />*/}
             <RideStepOptions currentStep={currentStep} />
             <RideStepInfo currentStep={currentStep} onValidation={setStepInfoValid} />
             <RideStepSummary onModify={handleModify} rideType="classic" formId="classic-ride-form" />
             <AutoProduitSelector />
-            <RideStepPayment />
+            <RideStepPayment formId="classic-ride-form" />
 
             {currentStep !== "payment" && currentStep !== "summary" && (
               <div className="w-full text-center p-16 flex gap-4 justify-center">
