@@ -32,11 +32,11 @@ export default function TripDirectionSelector({ value, name, onChange }: TripDir
             <Radio
               key={direction.id}
               value={direction.id}
-              className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+              className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
             >
               {/* Radio button circle */}
-              <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
-                <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
+              <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#223d37]">
+                <div className="w-4 h-4 bg-[#D2EAE3] rounded-full opacity-0 group-data-checked:opacity-100"></div>
               </div>
 
               {/* Direction content */}

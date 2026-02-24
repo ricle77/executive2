@@ -97,13 +97,13 @@ export default function PairingClient() {
 
             {/* User ID input */}
             <Field className="form-field">
-              <Label htmlFor="borne_identifier" className="form-label">
+              <Label htmlFor="user_id" className="form-label">
                 Identifiant de la borne
               </Label>
               <Input
                 type="text"
-                id="borne_identifier"
-                name="borne_identifier"
+                id="user_id"
+                name="user_id"
                 placeholder="Identifiant de la borne"
                 className="form-input"
               />

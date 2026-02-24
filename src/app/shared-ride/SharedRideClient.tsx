@@ -61,7 +61,7 @@ function SharedRideForm() {
         <div className="flex flex-col gap-8">
           <div className="flex items-center gap-4 text-white">
             <button type="button" onClick={handleBackClick}>
-              <ArrowLeftIcon className="w-12 text-[#DBAE06]" />
+              <ArrowLeftIcon className="w-12 text-[#35655D]" />
             </button>
             <p className="text-3xl font-semibold">Étape {getStepNumber(SHARED_RIDE_STEPS, currentStep)}</p>
           </div>

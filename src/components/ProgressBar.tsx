@@ -13,6 +13,7 @@ interface Step {
 function generateSteps(currentStep: number, totalSteps: number = 6): Step[] {
   return Array.from({ length: totalSteps }, (_, index) => {
     const stepNumber = index + 1;
+
     return {
       stepNumber,
       isCurrent: stepNumber === currentStep,
@@ -25,7 +26,7 @@ function generateSteps(currentStep: number, totalSteps: number = 6): Step[] {
 function StepCircle({ step }: { step: Step }) {
   const getCircleStyle = () => {
     if (step.isCurrent) {
-      return "bg-[#DBAE06]";
+      return "bg-[#35655D]";
     } else if (step.isCompleted) {
       return "bg-transparent";
     } else {
@@ -44,14 +45,15 @@ function ConnectionLine() {
   return <div className="flex-1 h-1 bg-white mx-4"></div>;
 }
 
-export default function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
+export default function ProgressBar({ currentStep, totalSteps }: Readonly<ProgressBarProps>) {
   const steps = generateSteps(currentStep, totalSteps);
+
   return (
     <div className="w-full flex items-center">
       {steps.map((step) => (
         <div key={step.stepNumber} className={`flex items-center ${step.isLast ? "" : "flex-1"}`}>
           <StepCircle step={step} />
-          {!step.isLast && <ConnectionLine />}
+          {!step.isLast ? <ConnectionLine /> : null}
         </div>
       ))}
     </div>

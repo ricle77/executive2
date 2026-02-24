@@ -12,11 +12,11 @@ body {
 }
 
 .btn-primary {
-  @apply w-full px-10 py-8 text-4xl text-white font-bold bg-zinc-900 rounded-4xl active:bg-zinc-500 disabled:opacity-50;
+  @apply w-full px-10 py-8 text-4xl text-white font-bold bg-[#35655D] rounded-4xl active:bg-[#9CB1AE] disabled:opacity-50;
 }
 
 .btn-secondary {
-  @apply w-full px-10 py-8 text-4xl text-zinc-900 font-bold bg-gradient-to-br from-[#FFD700] to-[#B8860B] rounded-4xl active:bg-yellow-700 disabled:opacity-50;
+  @apply w-full px-10 py-8 text-4xl text-zinc-900 font-bold bg-[#D2EAE3] rounded-4xl disabled:opacity-50;
 }
 
 .form-field {
@@ -36,7 +36,7 @@ body {
 }
 
 .text-gold {
-  @apply text-transparent bg-clip-text bg-gradient-to-br from-[#FFD700] to-[#B8860B];
+  @apply text-transparent bg-clip-text bg-linear-to-br from-[#FFD700] to-[#B8860B];
 }
 
 @theme inline {

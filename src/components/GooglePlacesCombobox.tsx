@@ -54,7 +54,7 @@ export default function GooglePlacesCombobox({ label, name, placeholder, value, 
         }}
       >
         <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-          <MapPinIcon className="w-12 text-[#DBAE06]" />
+          <MapPinIcon className="w-12 text-[#35655D]" />
 
           <ComboboxInput
             displayValue={(place: string) => place ?? ""}

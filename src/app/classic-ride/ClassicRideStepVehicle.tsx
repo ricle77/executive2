@@ -71,7 +71,7 @@ export default function ClassicRideStepVehicle({ currentStep, onValidation }: Re
                   <Radio
                     value={name}
                     disabled={!isSuitable}
-                    className={`group relative flex items-center px-10 py-8 gap-12 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50 ${
+                    className={`group relative flex items-center px-10 py-8 gap-12 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50 ${
                       !isSuitable ? "opacity-30 cursor-not-allowed" : ""
                     }`}
                   >
