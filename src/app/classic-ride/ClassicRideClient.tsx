@@ -2,8 +2,9 @@
 
 import { Button } from "@headlessui/react";
 import { ArrowLeftIcon } from "@heroicons/react/24/solid";
+import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useActionState, useCallback, useState } from "react";
 
 import ProgressBar from "@/components/ProgressBar";
 import RideStepInfo from "@/components/rideOrder/RideStepInfo";
@@ -28,6 +29,7 @@ function ClassicRideForm() {
   const router = useRouter();
   const { currentStep } = useRideOrderState();
   const dispatch = useRideOrderDispatch();
+  const [_, formAction] = useActionState(() => {}, null);
 
   const [stepCourseValid, setStepCourseValid] = useState<boolean>(false);
   const [stepVehicleValid, setStepVehicleValid] = useState<boolean>(false);
@@ -64,7 +66,7 @@ function ClassicRideForm() {
         <div className="flex flex-col gap-8">
           <div className="flex items-center gap-4 text-white">
             <button type="button" onClick={handleBackClick}>
-              <ArrowLeftIcon className="w-12 text-[#DBAE06]" />
+              <ArrowLeftIcon className="w-12 text-[#35655D]" />
             </button>
             <p className="text-3xl font-semibold">Étape {getStepNumber(CLASSIC_RIDE_STEPS, currentStep)}</p>
           </div>
@@ -74,7 +76,7 @@ function ClassicRideForm() {
 
       <div className="fixed bottom-0 left-0 w-full h-2/3 bg-white rounded-t-4xl">
         <div className="h-full overflow-y-auto">
-          <form id="classic-ride-form" className="h-full">
+          <Form action={formAction} id="classic-ride-form" className="h-full">
             <ClassicRideStepCourse currentStep={currentStep} onValidation={setStepCourseValid} />
             <RideStepOptions currentStep={currentStep} />
             <RideStepInfo currentStep={currentStep} onValidation={setStepInfoValid} />
@@ -97,7 +99,7 @@ function ClassicRideForm() {
                 </Button>
               </div>
             )}
-          </form>
+          </Form>
         </div>
       </div>
     </div>

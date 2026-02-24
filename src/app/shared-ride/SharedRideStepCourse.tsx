@@ -17,11 +17,7 @@ import {
   TabPanels,
 } from "@headlessui/react";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
-import {
-  BriefcaseIcon,
-  CalendarDaysIcon,
-  UsersIcon,
-} from "@heroicons/react/24/solid";
+import { BriefcaseIcon, CalendarDaysIcon, UsersIcon } from "@heroicons/react/24/solid";
 import { MapPin, MinusIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -44,15 +40,9 @@ interface SharedRideStepCourseProps {
   onValidation?: (isValid: boolean) => void;
 }
 
-export default function SharedRideStepCourse({
-  currentStep,
-  onValidation,
-}: Readonly<SharedRideStepCourseProps>) {
+export default function SharedRideStepCourse({ currentStep, onValidation }: Readonly<SharedRideStepCourseProps>) {
   const now = useTime();
-  const minAllowedDate = useMemo(
-    () => new Date(now.getTime() + 3600 * 2 * 1000),
-    [now],
-  );
+  const minAllowedDate = useMemo(() => new Date(now.getTime() + 3600 * 2 * 1000), [now]);
 
   /* ------------------------------ Ride Type ------------------------------- */
 
@@ -62,14 +52,10 @@ export default function SharedRideStepCourse({
 
   /* --------------------------- Dates and Times ---------------------------- */
 
-  const [departDate, setDepartDate] = useState<string>(
-    now.toISOString().split("T")[0],
-  );
+  const [departDate, setDepartDate] = useState<string>(now.toISOString().split("T")[0]);
   const [departTime, setDepartTime] = useState<string | null>(null);
 
-  const [returnDate, setReturnDate] = useState<string>(
-    now.toISOString().split("T")[0],
-  );
+  const [returnDate, setReturnDate] = useState<string>(now.toISOString().split("T")[0]);
   const [returnTime, setReturnTime] = useState<string | null>(null);
 
   const isWeekend = (dateStr: string) => {
@@ -111,10 +97,7 @@ export default function SharedRideStepCourse({
 
   // Automatically get the vehicle ID based on the number of passengers
   const id_typeVh = useMemo(() => {
-    return vehicles
-      .values()
-      .find((definition) => definition.capacities.passenger >= passengersCount)
-      ?.id_typeVh;
+    return vehicles.values().find((definition) => definition.capacities.passenger >= passengersCount)?.id_typeVh;
   }, [passengersCount]);
 
   /* ----------------------- Passengers and luggages ------------------------ */
@@ -122,26 +105,20 @@ export default function SharedRideStepCourse({
   const availableNavettes = useMemo(() => {
     return (
       // @ts-expect-error origin is a valid key
-      navettes.get(new Date(departDate).getDay())![origin] as Navette[]
-    ).map((navette) => {
-      const departs =
-        departDate === minAllowedDate.toISOString().split("T")[0]
-          ? navette.departs.filter(
-              (t) => new Date(`${departDate}T${t}`) > minAllowedDate,
-            )
-          : [...navette.departs];
+      (navettes.get(new Date(departDate).getDay())![origin] as Navette[]).map((navette) => {
+        const departs =
+          departDate === minAllowedDate.toISOString().split("T")[0]
+            ? navette.departs.filter((t) => new Date(`${departDate}T${t}`) > minAllowedDate)
+            : [...navette.departs];
 
-      const retours =
-        returnDate === departDate && departTime
-          ? navette.retours.filter(
-              (t) =>
-                new Date(`${departDate}T${t}`) >
-                new Date(`${departDate}T${departTime}`),
-            )
-          : [...navette.retours];
+        const retours =
+          returnDate === departDate && departTime
+            ? navette.retours.filter((t) => new Date(`${departDate}T${t}`) > new Date(`${departDate}T${departTime}`))
+            : [...navette.retours];
 
-      return { ...navette, departs, retours };
-    });
+        return { ...navette, departs, retours };
+      })
+    );
   }, [origin, minAllowedDate, departDate, departTime, returnDate]);
 
   // Navette search value
@@ -151,18 +128,14 @@ export default function SharedRideStepCourse({
 
   // Exclude Roissy CDG from round-trip options (one-way only)
   const filteredNavettesForReturn = useMemo(() => {
-    return availableNavettes.filter(
-      (navette) => !navette.lieu.toLowerCase().includes("roissy cdg"),
-    );
+    return availableNavettes.filter((navette) => !navette.lieu.toLowerCase().includes("roissy cdg"));
   }, [availableNavettes]);
 
   // Keep selectedNavette in sync with recalculated availableNavettes (e.g. when date changes)
   useEffect(() => {
     if (!selectedNavette) return;
 
-    const updated = availableNavettes.find(
-      (n) => n.lieu === selectedNavette.lieu,
-    );
+    const updated = availableNavettes.find((n) => n.lieu === selectedNavette.lieu);
     if (!updated) return;
 
     // Update the selected navette with recalculated time slots
@@ -195,23 +168,10 @@ export default function SharedRideStepCourse({
       // Aller-retour: navette + departure date/time + return date/time
       const hasReturnDate = returnDate.trim() !== "";
       const hasReturnTime = returnTime !== null;
-      const isValid =
-        hasNavette &&
-        hasDepartureDate &&
-        hasDepartureTime &&
-        hasReturnDate &&
-        hasReturnTime;
+      const isValid = hasNavette && hasDepartureDate && hasDepartureTime && hasReturnDate && hasReturnTime;
       onValidation(isValid);
     }
-  }, [
-    selectedNavette,
-    isOneWay,
-    departDate,
-    departTime,
-    returnDate,
-    returnTime,
-    onValidation,
-  ]);
+  }, [selectedNavette, isOneWay, departDate, departTime, returnDate, returnTime, onValidation]);
 
   // return;
   return (
@@ -240,23 +200,19 @@ export default function SharedRideStepCourse({
             {/* DÉPART */}
             <Field className="grid gap-4">
               <Label className="form-label">Départ</Label>
-              <RadioGroup
-                value={origin}
-                onChange={setOrigin}
-                className="space-y-6"
-              >
+              <RadioGroup value={origin} onChange={setOrigin} className="space-y-6">
                 <Radio
                   value="Château Jeanne & The Forest"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2  hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2  hover:bg-zinc-50"
                 >
-                  <MapPin className="size-10 text-[#DBAE06]" />
+                  <MapPin className="size-10 text-[#223D37]" />
                   <p className="w-full text-2xl">Château Jeanne &amp; The Forest</p>
                 </Radio>
                 <Radio
                   value="Gare de Chantilly"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <MapPin className="size-10 text-[#DBAE06]" />
+                  <MapPin className="size-10 text-[#223D37]" />
                   <p className="w-full text-2xl">Gare de Chantilly</p>
                 </Radio>
               </RadioGroup>
@@ -265,15 +221,10 @@ export default function SharedRideStepCourse({
             {/* ARRIVÉE */}
             <Field className="grid gap-4">
               <Label className="form-label">Arrivée</Label>
-              <Combobox
-                immediate
-                value={selectedNavette}
-                onChange={setSelectedNavette}
-                onClose={() => {}}
-              >
+              <Combobox immediate value={selectedNavette} onChange={setSelectedNavette} onClose={() => {}}>
                 {/* Input Box */}
                 <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                  <MapPin className="size-10 text-[#DBAE06]" />
+                  <MapPin className="size-10 text-[#223D37]" />
                   <ComboboxInput
                     className="flex-1 text-3xl outline-none"
                     displayValue={(navette: Navette) => navette?.lieu}
@@ -307,10 +258,9 @@ export default function SharedRideStepCourse({
               <div className="flex items-start gap-6 px-8 py-6 bg-blue-50 border border-blue-200 rounded-2xl">
                 <InformationCircleIcon className="size-12 shrink-0 text-blue-500" />
                 <p className="text-2xl text-blue-800">
-                  Votre trajet inclut le Terminal 2F de Roissy CDG. Vous pouvez
-                  choisir un autre terminal moyennant un supplément de{" "}
-                  <span className="font-semibold">10 euros</span> , à régler
-                  directement auprès du chauffeur.
+                  Votre trajet inclut le Terminal 2F de Roissy CDG. Vous pouvez choisir un autre terminal moyennant un
+                  supplément de <span className="font-semibold">10 euros</span> , à régler directement auprès du
+                  chauffeur.
                 </p>
               </div>
             ) : null}
@@ -319,7 +269,7 @@ export default function SharedRideStepCourse({
             <Field className="grid gap-4">
               <Label className="form-label">Date de départ</Label>
               <div className="flex px-8 py-6 gap-6 rounded-2xl border border-zinc-300">
-                <CalendarDaysIcon className="size-10 text-[#DBAE06]" />
+                <CalendarDaysIcon className="size-10 text-[#223D37]" />
                 <Input
                   type="date"
                   value={departDate}
@@ -335,21 +285,15 @@ export default function SharedRideStepCourse({
               <Field className="grid gap-4">
                 <Label className="form-label">Heure de départ</Label>
 
-                <RadioGroup
-                  value={departTime}
-                  onChange={setDepartTime}
-                  className="flex flex-wrap gap-4"
-                >
+                <RadioGroup value={departTime} onChange={setDepartTime} className="flex flex-wrap gap-4">
                   {selectedNavette.departs.map((depart: string) => {
                     return (
                       <Radio
                         key={depart}
                         value={depart}
-                        className="px-6 py-4 border border-zinc-300 rounded-2xl data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2"
+                        className="px-6 py-4 border border-zinc-300 rounded-2xl data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2"
                       >
-                        <span className="text-3xl font-medium text-zinc-900">
-                          {depart}
-                        </span>
+                        <span className="text-3xl font-medium text-zinc-900">{depart}</span>
                       </Radio>
                     );
                   })}
@@ -364,8 +308,7 @@ export default function SharedRideStepCourse({
 
               <div className="flex w-full justify-between px-8 py-6 rounded-2xl border border-zinc-300">
                 <div className="flex items-center gap-6">
-                  <UsersIcon className="size-10 text-[#DBAE06]" /> Nombre de
-                  passager(s)
+                  <UsersIcon className="size-10 text-[#223D37]" /> Nombre de passager(s)
                 </div>
 
                 <div className="flex items-center">
@@ -377,11 +320,7 @@ export default function SharedRideStepCourse({
                     <MinusIcon className="size-4" />
                   </button>
 
-                  <Input
-                    type="text"
-                    value={passengersCount}
-                    className="size-10 text-center"
-                  />
+                  <Input type="text" value={passengersCount} className="size-10 text-center" />
 
                   <button
                     type="button"
@@ -401,8 +340,7 @@ export default function SharedRideStepCourse({
 
               <div className="flex w-full justify-between px-8 py-6 rounded-2xl border border-zinc-300">
                 <div className="flex items-center gap-6">
-                  <BriefcaseIcon className="size-10 text-[#DBAE06]" /> Nombre de
-                  bagage(s)
+                  <BriefcaseIcon className="size-10 text-[#223D37]" /> Nombre de bagage(s)
                 </div>
 
                 <div className="flex items-center">
@@ -414,11 +352,7 @@ export default function SharedRideStepCourse({
                     <MinusIcon className="size-4" />
                   </button>
 
-                  <Input
-                    type="text"
-                    value={luggagesCount}
-                    className="size-10 text-center"
-                  />
+                  <Input type="text" value={luggagesCount} className="size-10 text-center" />
 
                   <button
                     type="button"
@@ -437,23 +371,19 @@ export default function SharedRideStepCourse({
             {/* DÉPART */}
             <Field className="grid gap-4" disabled>
               <Label className="form-label">Départ</Label>
-              <RadioGroup
-                value={origin}
-                onChange={setOrigin}
-                className="space-y-6"
-              >
+              <RadioGroup value={origin} onChange={setOrigin} className="space-y-6">
                 <Radio
                   value="Château Jeanne & The Forest"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <MapPin className="size-10 text-[#DBAE06]" />
+                  <MapPin className="size-10 text-[#223D37]" />
                   <p className="w-full text-2xl">Château Jeanne &amp; The Forest</p>
                 </Radio>
                 <Radio
                   value="Gare de Chantilly"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <MapPin className="size-10 text-[#DBAE06]" />
+                  <MapPin className="size-10 text-[#223D37]" />
                   <p className="w-full text-2xl">Gare de Chantilly</p>
                 </Radio>
               </RadioGroup>
@@ -462,14 +392,9 @@ export default function SharedRideStepCourse({
             {/* ARRIVÉE */}
             <Field className="grid gap-4">
               <Label className="form-label">Arrivée</Label>
-              <Combobox
-                immediate
-                value={selectedNavette}
-                onChange={setSelectedNavette}
-                onClose={() => {}}
-              >
+              <Combobox immediate value={selectedNavette} onChange={setSelectedNavette} onClose={() => {}}>
                 <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                  <MapPin className="size-10 text-[#DBAE06]" />
+                  <MapPin className="size-10 text-[#223D37]" />
                   <ComboboxInput
                     className="flex-1 text-3xl outline-none"
                     displayValue={(navette: Navette) => navette?.lieu}
@@ -499,7 +424,7 @@ export default function SharedRideStepCourse({
             <Field className="grid gap-4">
               <Label className="form-label">Date de départ</Label>
               <div className="flex px-8 py-6 gap-6 rounded-2xl border border-zinc-300">
-                <CalendarDaysIcon className="size-10 text-[#DBAE06]" />
+                <CalendarDaysIcon className="size-10 text-[#223D37]" />
                 <Input
                   type="date"
                   value={departDate}
@@ -515,20 +440,14 @@ export default function SharedRideStepCourse({
               <Field className="grid gap-4">
                 <Label className="form-label">Heure de départ</Label>
 
-                <RadioGroup
-                  value={departTime}
-                  onChange={setDepartTime}
-                  className="flex flex-wrap gap-4"
-                >
+                <RadioGroup value={departTime} onChange={setDepartTime} className="flex flex-wrap gap-4">
                   {selectedNavette.departs.map((depart: string) => (
                     <Radio
                       key={depart}
                       value={depart}
-                      className="px-6 py-4 border border-zinc-300 rounded-2xl data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2"
+                      className="px-6 py-4 border border-zinc-300 rounded-2xl data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2"
                     >
-                      <span className="text-3xl font-medium text-zinc-900">
-                        {depart}
-                      </span>
+                      <span className="text-3xl font-medium text-zinc-900">{depart}</span>
                     </Radio>
                   ))}
                 </RadioGroup>
@@ -539,7 +458,7 @@ export default function SharedRideStepCourse({
             <Field className="grid gap-4">
               <Label className="form-label">Date de retour</Label>
               <div className="flex px-8 py-6 gap-6 rounded-2xl border border-zinc-300">
-                <CalendarDaysIcon className="size-10 text-[#DBAE06]" />
+                <CalendarDaysIcon className="size-10 text-[#223D37]" />
                 <Input
                   type="date"
                   value={returnDate}
@@ -555,20 +474,14 @@ export default function SharedRideStepCourse({
               <Field className="grid gap-4">
                 <Label className="form-label">Heure de retour</Label>
 
-                <RadioGroup
-                  value={returnTime}
-                  onChange={setReturnTime}
-                  className="flex flex-wrap gap-4"
-                >
+                <RadioGroup value={returnTime} onChange={setReturnTime} className="flex flex-wrap gap-4">
                   {selectedNavette.retours.map((retour: string) => (
                     <Radio
                       key={retour}
                       value={retour}
-                      className="px-6 py-4 border border-zinc-300 rounded-2xl data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2"
+                      className="px-6 py-4 border border-zinc-300 rounded-2xl data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2"
                     >
-                      <span className="text-3xl font-medium text-zinc-900">
-                        {retour}
-                      </span>
+                      <span className="text-3xl font-medium text-zinc-900">{retour}</span>
                     </Radio>
                   ))}
                 </RadioGroup>
@@ -581,8 +494,7 @@ export default function SharedRideStepCourse({
 
               <div className="flex w-full justify-between px-8 py-6 rounded-2xl border border-zinc-300">
                 <div className="flex items-center gap-6">
-                  <UsersIcon className="size-10 text-[#DBAE06]" /> Nombre de
-                  passager(s)
+                  <UsersIcon className="size-10 text-[#223D37]" /> Nombre de passager(s)
                 </div>
 
                 <div className="flex items-center">
@@ -594,11 +506,7 @@ export default function SharedRideStepCourse({
                     <MinusIcon className="size-4" />
                   </button>
 
-                  <Input
-                    type="text"
-                    value={passengersCount}
-                    className="size-10 text-center"
-                  />
+                  <Input type="text" value={passengersCount} className="size-10 text-center" />
 
                   <button
                     type="button"
@@ -617,8 +525,7 @@ export default function SharedRideStepCourse({
 
               <div className="flex w-full justify-between px-8 py-6 rounded-2xl border border-zinc-300">
                 <div className="flex items-center gap-6">
-                  <BriefcaseIcon className="size-10 text-[#DBAE06]" /> Nombre de
-                  bagage(s)
+                  <BriefcaseIcon className="size-10 text-[#223D37]" /> Nombre de bagage(s)
                 </div>
 
                 <div className="flex items-center">
@@ -630,11 +537,7 @@ export default function SharedRideStepCourse({
                     <MinusIcon className="size-4" />
                   </button>
 
-                  <Input
-                    type="text"
-                    value={luggagesCount}
-                    className="size-10 text-center"
-                  />
+                  <Input type="text" value={luggagesCount} className="size-10 text-center" />
 
                   <button
                     type="button"
@@ -650,23 +553,11 @@ export default function SharedRideStepCourse({
         </TabPanels>
 
         {/* Hidden inputs for form data */}
-        <input
-          type="hidden"
-          name="isOneWay"
-          value={isOneWay ? "true" : "false"}
-        />
+        <input type="hidden" name="isOneWay" value={isOneWay ? "true" : "false"} />
         <input type="hidden" name="adresse_pec" value={origin} />
-        <input
-          type="hidden"
-          name="adresse_dep"
-          value={selectedNavette?.lieu || ""}
-        />
+        <input type="hidden" name="adresse_dep" value={selectedNavette?.lieu || ""} />
         <input type="hidden" name="depart" value={origin} />
-        <input
-          type="hidden"
-          name="destination"
-          value={selectedNavette?.lieu || ""}
-        />
+        <input type="hidden" name="destination" value={selectedNavette?.lieu || ""} />
         <input
           type="hidden"
           name="heure_prevue"
@@ -675,43 +566,23 @@ export default function SharedRideStepCourse({
         <input
           type="hidden"
           name="date_time"
-          value={
-            departDate && departTime
-              ? `${departDate}T${normalizeTime(departTime)}`
-              : ""
-          }
+          value={departDate && departTime ? `${departDate}T${normalizeTime(departTime)}` : ""}
         />
         {!isOneWay && returnDate && returnTime && (
           <>
-            <input
-              type="hidden"
-              name="date_time_return"
-              value={`${returnDate}T${normalizeTime(returnTime)}`}
-            />
+            <input type="hidden" name="date_time_return" value={`${returnDate}T${normalizeTime(returnTime)}`} />
             <input
               type="hidden"
               name="heure_retour"
               value={`${new Date(returnDate).toLocaleDateString("fr")} ${normalizeTime(returnTime)}`}
             />
-            <input
-              type="hidden"
-              name="pec_retour"
-              value={selectedNavette?.lieu || ""}
-            />
+            <input type="hidden" name="pec_retour" value={selectedNavette?.lieu || ""} />
             <input type="hidden" name="dep_retour" value={origin} />
             <input type="hidden" name="id_typeVh_retour" value={id_typeVh} />
-            <input
-              type="hidden"
-              name="id_produit_retour"
-              value={selectedNavette?.id_produit || 0}
-            />
+            <input type="hidden" name="id_produit_retour" value={selectedNavette?.id_produit || 0} />
           </>
         )}
-        <input
-          type="hidden"
-          name="id_produit"
-          value={selectedNavette?.id_produit || 0}
-        />
+        <input type="hidden" name="id_produit" value={selectedNavette?.id_produit || 0} />
         <input type="hidden" name="id_typeVh" value={id_typeVh} />
         <input type="hidden" name="nb_pax" value={passengersCount} />
         <input type="hidden" name="luggages" value={luggagesCount} />

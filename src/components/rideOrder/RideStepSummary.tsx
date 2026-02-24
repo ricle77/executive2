@@ -13,7 +13,6 @@ import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
 import { useRideOrderDispatch, useRideOrderState } from "@/contexts/RideOrderContext";
 import { vehicles } from "@/lib/vehicle-definition";
 import { summaryAction } from "@/utils/rideOrder/summaryAction";
-import { Failure, Success } from "@/utils/functions/result";
 
 type RateResult = { success: false; message: string } | { success: true; amount: number };
 
@@ -161,9 +160,9 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
                 <span className="text-4xl font-semibold text-zinc-900">{selectedVehicle.name}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-2xl font-medium text-zinc-500">Partagée</span>
-                  <UsersIcon className="w-8 text-[#DBAE06]" />
+                  <UsersIcon className="w-8 text-[#35655D]" />
                   <span className="text-2xl font-semibold text-zinc-900">{passengersInput?.value}</span>
-                  <BriefcaseIcon className="w-8 text-[#DBAE06]" />
+                  <BriefcaseIcon className="w-8 text-[#35655D]" />
                   <span className="text-2xl font-semibold text-zinc-900">{luggagesInput?.value}</span>
                 </div>
               </div>
@@ -184,19 +183,19 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
           <>
             <div className="flex flex-col gap-4 text-3xl px-10 py-8 rounded-2xl border border-zinc-300">
               <div className="flex items-center gap-8">
-                <MapPinIcon className="w-12 text-[#DBAE06]" />
+                <MapPinIcon className="w-12 text-[#35655D]" />
                 <p className="font-semibold text-zinc-900">
                   Départ : <span className="font-normal">{rideInfo.depart}</span>
                 </p>
               </div>
               <div className="flex items-center gap-8">
-                <FlagIcon className="w-12 text-[#DBAE06]" />
+                <FlagIcon className="w-12 text-[#35655D]" />
                 <p className="font-semibold text-zinc-900">
                   Destination : <span className="font-normal">{rideInfo.destination}</span>
                 </p>
               </div>
               <div className="flex items-center gap-8">
-                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
+                <CalendarDaysIcon className="w-12 text-[#35655D]" />
                 <p className="font-semibold text-zinc-900">
                   Date : <span className="font-normal">{formatDateTime(rideInfo.dateTime)}</span>
                 </p>
@@ -206,19 +205,19 @@ export default function RideStepSummary({ onModify, rideType, formId }: Readonly
             {rideInfo.dateTimeReturn ? (
               <div className="flex flex-col gap-4 text-3xl px-10 py-8 rounded-2xl border border-zinc-300">
                 <div className="flex items-center gap-8">
-                  <MapPinIcon className="w-12 text-[#DBAE06]" />
+                  <MapPinIcon className="w-12 text-[#35655D]" />
                   <p className="font-semibold text-zinc-900">
                     Départ : <span className="font-normal">{rideInfo.destination}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-8">
-                  <FlagIcon className="w-12 text-[#DBAE06]" />
+                  <FlagIcon className="w-12 text-[#35655D]" />
                   <p className="font-semibold text-zinc-900">
                     Destination : <span className="font-normal">{rideInfo.depart}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-8">
-                  <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
+                  <CalendarDaysIcon className="w-12 text-[#35655D]" />
                   <p className="font-semibold text-zinc-900">
                     Date : <span className="font-normal">{formatDateTime(rideInfo.dateTimeReturn)}</span>
                   </p>

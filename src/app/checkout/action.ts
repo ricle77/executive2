@@ -262,7 +262,7 @@ export async function sendConfirmationEmail(
   const resend = new Resend(RESEND_API_KEY);
 
   const { data, error } = await resend.emails.send({
-    from: "Executive Transferts <hello@mail.r4test.fr>",
+    from: "Executive Transferts <send@executive-transferts.com>",
     to: customer.email,
     subject: "Confirmation de votre réservation",
     react: ConfirmationEmailTemplate({
@@ -281,8 +281,8 @@ export async function sendConfirmationEmail(
   }
 
   const { data: data2, error: error2 } = await resend.emails.send({
-    from: "Executive Transferts <hello@mail.r4test.fr>",
-    to: "jesaispas@admin.com",
+    from: "Executive Transferts <send@executive-transferts.com>",
+    to: "executivetransferts@gmail.com",
     subject: "Confirmation de votre réservation",
     react: ConfirmationEmailTemplate({
       firstName: customer.firstname,

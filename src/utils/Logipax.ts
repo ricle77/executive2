@@ -102,10 +102,7 @@ export async function createLogipaxClient() {
         url: "/api/course/insert",
         data: {
           server: payload.server,
-          course: {
-            ...payload.course,
-            commentaire: "Désolé du dérangement, l'option pour supprimer les courses ne fonctionne pas de mon côté",
-          },
+          course: { ...payload.course },
         },
       }).then(({ data, status, statusText }) => (status === 200 ? Success(data) : Failure(new Error(statusText))));
     },

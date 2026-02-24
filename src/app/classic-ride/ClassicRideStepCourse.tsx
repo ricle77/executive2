@@ -145,13 +145,13 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 {/* Terminal option */}
                 <Radio
                   value="terminal"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                   onClick={() => setSelectedDepart(DEFAULT_DEPARTURE)}
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
-                    <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#223d37]">
+                    <div className="w-4 h-4 bg-[#35655D] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-[#DBAE06]" />
+                  <MapPinIcon className="w-12 text-[#35655D]" />
                   <div className="flex-1">
                     <span className="text-3xl font-medium text-zinc-900">Départ de cette borne</span>
                     <p className="text-2xl text-zinc-500">{DEFAULT_DEPARTURE}</p>
@@ -161,12 +161,12 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 {/* Custom option */}
                 <Radio
                   value="custom"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
-                    <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#223d37]">
+                    <div className="w-4 h-4 bg-[#35655D] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-[#DBAE06]" />
+                  <MapPinIcon className="w-12 text-[#35655D]" />
                   <span className="flex-1 text-3xl font-medium text-zinc-900">Autre lieu de départ</span>
                 </Radio>
               </RadioGroup>
@@ -210,7 +210,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             <Field className="form-field">
               <Label className="form-label">Date de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
+                <CalendarDaysIcon className="w-12 text-[#35655D]" />
                 <Input
                   type="date"
                   value={departureDate}
@@ -225,7 +225,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             <Field className="form-field">
               <Label className="form-label">Heure de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <ClockIcon className="w-12 text-[#DBAE06]" />
+                <ClockIcon className="w-12 text-[#35655D]" />
                 <Input
                   type="time"
                   value={departureTime}
@@ -246,7 +246,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onDecrement={decrementPassengers}
               min={1}
               max={7}
-              icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
+              icon={<UsersIcon className="w-12 text-[#35655D]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="nb_pax"
@@ -260,7 +260,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onDecrement={decrementLuggages}
               min={0}
               max={passengersCount}
-              icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
+              icon={<BriefcaseIcon className="w-12 text-[#35655D]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"
@@ -277,13 +277,13 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 {/* Terminal option */}
                 <Radio
                   value="terminal"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                   onClick={() => setSelectedDepart(DEFAULT_DEPARTURE)}
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#223d37]">
                     <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-[#DBAE06]" />
+                  <MapPinIcon className="w-12 text-[#35655D]" />
                   <div className="flex-1">
                     <span className="text-3xl font-medium text-zinc-900">Départ de cette borne</span>
                     <p className="text-2xl text-zinc-500">{DEFAULT_DEPARTURE}</p>
@@ -293,12 +293,12 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
                 {/* Custom option */}
                 {/*<Radio
                   value="custom"
-                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-yellow-50 data-checked:border-[#DBAE06] data-checked:border-2 hover:bg-zinc-50"
+                  className="group flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl cursor-pointer data-checked:bg-green-800/20 data-checked:border-[#223d37] data-checked:border-2 hover:bg-zinc-50"
                 >
-                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#DBAE06]">
+                  <div className="w-8 h-8 border-2 border-zinc-300 rounded-full flex items-center justify-center group-data-checked:border-[#223d37]">
                     <div className="w-4 h-4 bg-[#DBAE06] rounded-full opacity-0 group-data-checked:opacity-100"></div>
                   </div>
-                  <MapPinIcon className="w-12 text-[#DBAE06]" />
+                  <MapPinIcon className="w-12 text-[#35655D]" />
                   <span className="flex-1 text-3xl font-medium text-zinc-900">Autre lieu de départ</span>
                 </Radio>*/}
               </RadioGroup>
@@ -343,7 +343,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             <Field className="form-field">
               <Label className="form-label">Date de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
+                <CalendarDaysIcon className="w-12 text-[#35655D]" />
                 <Input
                   type="date"
                   value={departureDate}
@@ -358,7 +358,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             <Field className="form-field">
               <Label className="form-label">Heure de départ</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <ClockIcon className="w-12 text-[#DBAE06]" />
+                <ClockIcon className="w-12 text-[#35655D]" />
                 <Input
                   type="time"
                   value={departureTime}
@@ -372,7 +372,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             <Field className="form-field">
               <Label className="form-label">Date de retour</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <CalendarDaysIcon className="w-12 text-[#DBAE06]" />
+                <CalendarDaysIcon className="w-12 text-[#35655D]" />
                 <Input
                   type="date"
                   value={returnDate}
@@ -387,7 +387,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
             <Field className="form-field">
               <Label className="form-label">Heure de retour</Label>
               <div className="flex items-center px-8 py-6 gap-6 border border-zinc-300 rounded-2xl focus-within:ring-2 focus-within:ring-zinc-500 focus-within:border-zinc-500">
-                <ClockIcon className="w-12 text-[#DBAE06]" />
+                <ClockIcon className="w-12 text-[#35655D]" />
                 <Input
                   type="time"
                   value={returnTime}
@@ -404,7 +404,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onDecrement={decrementPassengers}
               min={1}
               max={8}
-              icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
+              icon={<UsersIcon className="w-12 text-[#35655D]" />}
               label="Passager(s)"
               text="Nombre de passager(s)"
               name="nb_pax"
@@ -418,7 +418,7 @@ export default function ClassicRideStepCourse({ currentStep, onValidation }: Rea
               onDecrement={decrementLuggages}
               min={0}
               max={passengersCount}
-              icon={<BriefcaseIcon className="w-12 text-[#DBAE06]" />}
+              icon={<BriefcaseIcon className="w-12 text-[#35655D]" />}
               label="Bagage(s)"
               text="Nombre de bagage(s)"
               name="luggages"

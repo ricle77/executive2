@@ -57,7 +57,7 @@ export default function RideStepOptions({ currentStep }: Readonly<RideStepOption
             onDecrement={decrementChildSeats}
             min={0}
             max={maxChildSeats}
-            icon={<FaceSmileIcon className="w-12 text-[#DBAE06]" />}
+            icon={<FaceSmileIcon className="w-12 text-[#35655D]" />}
             label="Siège(s) cozy"
             text="Nombre de siège(s)"
             name="nb_siege_bb"
@@ -72,7 +72,7 @@ export default function RideStepOptions({ currentStep }: Readonly<RideStepOption
             onDecrement={decrementBoosterSeats}
             min={0}
             max={maxBoosterSeats}
-            icon={<UsersIcon className="w-12 text-[#DBAE06]" />}
+            icon={<UsersIcon className="w-12 text-[#35655D]" />}
             label="Réhausseur(s)"
             text="Nombre de réhausseur(s)"
             name="nb_rehausseur"
