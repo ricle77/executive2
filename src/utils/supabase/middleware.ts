@@ -1,11 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { cache } from "react";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+export const createClient = cache(async (request: Readonly<NextRequest>) => {
+  const { pathname } = request.nextUrl;
+
+  /* ------------------------------------------------------------------------ */
+
+  let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -17,28 +22,32 @@ export async function updateSession(request: NextRequest) {
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
-        supabaseResponse = NextResponse.next({ request });
+        response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) {
-          supabaseResponse.cookies.set(name, value, options);
+          response.cookies.set(name, value, options);
         }
       },
     },
   });
 
-  try {
-    const {
-      // @ts-expect-error This raise an error if no claims exist (not logged in)
-      // biome-ignore lint/correctness/noUnusedVariables:.
-      data: { claims },
-    } = await supabase.auth.getClaims();
-  } catch {
-    const { pathname } = request.nextUrl;
+  /* ------------------------------------------------------------------------ */
 
-    if (!pathname.startsWith("/login") && !pathname.startsWith("/auth")) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      return NextResponse.redirect(url);
-    }
+  const { data, error } = await supabase.auth.getClaims();
+
+  if (error) {
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    console.error(error.message);
+    return { supabase, response };
   }
-  return supabaseResponse;
-}
+
+  if (!data && !(pathname.startsWith("/login") || pathname.startsWith("/auth"))) {
+    console.log(pathname);
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    // console.error("Not logged in");
+    return { supabase, response };
+  }
+
+  /* ------------------------------------------------------------------------ */
+
+  return { supabase, response };
+});
